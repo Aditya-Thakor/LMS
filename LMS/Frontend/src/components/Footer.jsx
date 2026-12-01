@@ -14,16 +14,15 @@ const columns = [
     title: "Teach",
     links: [
       { label: "Become Instructor", href: "/teach" },
-      { label: "Instructor Login", href: "/instructor/login" },
     ],
   },
   {
     title: "Company",
     links: [
       { label: "About Us", href: "/about" },
-      { label: "Careers", href: "/careers" },
+      // { label: "Careers", href: "/careers" },
       { label: "Blog", href: "/blog" },
-      { label: "Press", href: "/press" },
+      // { label: "Press", href: "/press" },
     ],
   },
   {
@@ -32,7 +31,6 @@ const columns = [
       { label: "Help Center", href: "/help" },
       { label: "Terms", href: "/terms" },
       { label: "Privacy", href: "/privacy" },
-      { label: "Admin", href: "/admin" },
     ],
   },
 ];

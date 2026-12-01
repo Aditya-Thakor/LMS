@@ -42,7 +42,7 @@ export default function StudentProfile() {
     { name: "Profile", icon: "fa-user" },
     { name: "My Courses", icon: "fa-book-open" },
     { name: "Certificates", icon: "fa-certificate" },
-    { name: "Settings", icon: "fa-gear" },
+    // { name: "Settings", icon: "fa-gear" },
   ];
 
   const updateStudent = (e) => {
@@ -66,40 +66,40 @@ export default function StudentProfile() {
   };
 
   const uploadImage = (e) => {
-    const file = e.target.files?.[0];
+  //   const file = e.target.files?.[0];
 
-    if (!file) return;
+  //   if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      setMessage("Please select a valid image.");
-      e.target.value = "";
-      return;
-    }
+  //   if (!file.type.startsWith("image/")) {
+  //     setMessage("Please select a valid image.");
+  //     e.target.value = "";
+  //     return;
+  //   }
 
-    if (file.size > 2 * 1024 * 1024) {
-      setMessage("Image must be smaller than 2 MB.");
-      e.target.value = "";
-      return;
-    }
+  //   if (file.size > 2 * 1024 * 1024) {
+  //     setMessage("Image must be smaller than 2 MB.");
+  //     e.target.value = "";
+  //     return;
+  //   }
 
-    const reader = new FileReader();
+  //   const reader = new FileReader();
 
-    reader.onload = () => {
-      setStudent((previous) => ({
-        ...previous,
-        avatar: reader.result,
-      }));
+  //   reader.onload = () => {
+  //     setStudent((previous) => ({
+  //       ...previous,
+  //       avatar: reader.result,
+  //     }));
 
-      setMessage("Profile photo updated!");
+  //     setMessage("Profile photo updated!");
 
-      setTimeout(() => {
-        setMessage("");
-      }, 3000);
-    };
+  //     setTimeout(() => {
+  //       setMessage("");
+  //     }, 3000);
+  //   };
 
-    reader.readAsDataURL(file);
-    e.target.value = "";
-  };
+  //   reader.readAsDataURL(file);
+  //   e.target.value = "";
+   };
 
   const changeTab = (tab) => {
     setActiveTab(tab);
