@@ -1,1 +1,76 @@
 @import "tailwindcss";
+
+:root {
+  --app-bg: #07152F;
+  --app-surface: #0B1F4D;
+  --app-panel: #172D55;
+  --app-red: #DC2626;
+  --app-red-hover: #B91C1C;
+  --app-text: #F8FAFC;
+  --app-muted: #B8C5D9;
+  --app-border: #29416B;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--app-bg);
+  color: var(--app-text);
+  font-family: Arial, sans-serif;
+}
+
+.app-shell {
+  min-height: 100vh;
+  background: var(--app-bg);
+  color: var(--app-text);
+}
+
+.app-card {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+  padding: 22px;
+  color: var(--app-text);
+}
+
+.app-input {
+  width: 100%;
+  padding: 12px 15px;
+  background: var(--app-panel);
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  color: white;
+  outline: none;
+}
+
+.app-input:focus {
+  border-color: var(--app-red);
+}
+
+.btn-primary {
+  background: var(--app-red);
+  color: white;
+  padding: 11px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.btn-primary:hover {
+  background: var(--app-red-hover);
+}
+
+.btn-secondary {
+  background: var(--app-panel);
+  color: white;
+  border: 1px solid var(--app-border);
+  padding: 11px 20px;
+  border-radius: 8px;
+}
+
+.text-muted {
+  color: var(--app-muted);
+}
