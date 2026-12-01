@@ -1,14 +1,15 @@
 
-import { Hero,Stats,Categories,CourseSection,WhyChooseUs } from "@/components/components";
+import { Navbar,Hero,Stats,Categories,CourseSection,WhyChooseUs,Footer } from "@/components/components";
 function Home() {
   return (
     <>
+      <Navbar />
       <Hero />
       <Stats />
       <Categories />
       <CourseSection />
       <WhyChooseUs />
-     
+      <Footer />
     </>
   );
 }

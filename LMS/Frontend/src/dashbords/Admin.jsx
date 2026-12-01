@@ -1,34 +1,7 @@
 
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-
-
-const initialCourses = [
-  {
-    id: 1,
-    title: "Complete React JS Masterclass",
-    instructor: "Jane Smith",
-    category: "Web Development",
-    price: 499,
-    status: "Approved",
-  },
-  {
-    id: 2,
-    title: "Node JS Backend Development",
-    instructor: "Bob Johnson",
-    category: "Programming",
-    price: 599,
-    status: "Pending",
-  },
-  {
-    id: 3,
-    title: "MongoDB Complete Guide",
-    instructor: "Jane Smith",
-    category: "Database",
-    price: 399,
-    status: "Pending",
-  },
-];
+import { iCourses } from "@/data/iCourses";
 
 const initialUsers = [
   { id: 1, name: "Trupti", email: "admin@lms.com", role: "Admin" },
@@ -162,25 +135,25 @@ function AdminSidebar({ activeTab, setActiveTab, sidebarOpen, setSidebarOpen }) 
           ))}
         </nav>
 
-        <p className="text-gray-500 text-xs font-bold tracking-widest mt-10 mb-3 ml-2">
-          ACCOUNT
-        </p>
-
-        <Link
-          to="/"
-          className="flex items-center gap-4 px-5 py-4 text-gray-300 hover:text-white"
-        >
-          <i className="fa-solid fa-house w-5 text-center" />
-          View Site
-        </Link>
-
-        <Link
-          to="/login"
-          className="flex items-center gap-4 px-5 py-4 text-red-500 hover:text-red-400"
-        >
-          <i className="fa-solid fa-right-from-bracket w-5 text-center" />
-          Logout
-        </Link>
+         <p className="text-gray-500 text-xs font-bold tracking-widest mb-3">
+                    ACCOUNT
+                  </p>
+        
+                  <Link
+                    to="/"
+                    className="flex items-center gap-4 px-5 py-4 text-gray-300 hover:text-white"
+                  >
+                    <i className="fa-solid fa-house w-5" />
+                    View Site
+                  </Link>
+        
+                  <Link
+                    to="/login"
+                    className="flex items-center gap-4 px-5 py-4 text-red-500 hover:text-red-400"
+                  >
+                    <i className="fa-solid fa-right-from-bracket w-5" />
+                    Logout
+                  </Link>
       </aside>
     </>
   );
@@ -251,7 +224,7 @@ export default function Admin() {
   const [search, setSearch] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
 
-  const [courses, setCourses] = useState(initialCourses);
+  const [courses, setCourses] = useState(iCourses);
   const [users, setUsers] = useState(initialUsers);
   const [categories, setCategories] = useState(initialCategories);
   const [coupons, setCoupons] = useState(initialCoupons);
