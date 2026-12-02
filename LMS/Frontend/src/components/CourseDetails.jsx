@@ -23,7 +23,7 @@ function CourseDetails() {
     <div className="bg-gray-50 min-h-screen">
 
     
-      <section className="bg-[#17172E] text-white py-16">
+      <section className="bg-[#111827] text-white py-16">
         <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
 
           <div>

@@ -88,7 +88,7 @@ function AdminSidebar({ activeTab, setActiveTab, sidebarOpen, setSidebarOpen }) 
       )}
 
       <aside
-        className={`fixed md:static top-0 left-0 z-40 w-[280px] md:w-[297px] h-screen md:min-h-[calc(100vh-72px)] md:h-auto shrink-0 bg-[#1c1d1f] text-white p-7 flex flex-col transition-transform duration-300 ${
+        className={`fixed md:static top-0 left-0 z-40 w-[280px] md:w-[297px] h-screen md:min-h-[calc(100vh-72px)] md:h-auto shrink-0 bg-[#151f2e] text-white p-7 flex flex-col transition-transform duration-300 ${
           sidebarOpen
             ? "translate-x-0"
             : "-translate-x-full md:translate-x-0"
@@ -125,7 +125,7 @@ function AdminSidebar({ activeTab, setActiveTab, sidebarOpen, setSidebarOpen }) 
               }}
               className={`w-full flex items-center gap-4 px-5 py-4 rounded-xl transition text-left ${
                 activeTab === item.name
-                  ? "bg-[#3b244b] text-white"
+                  ? "bg-[#5b1028] text-white"
                   : "text-gray-300 hover:bg-[#292a2d]"
               }`}
             >
@@ -508,7 +508,7 @@ export default function Admin() {
         <main className="flex-1 min-w-0 bg-white p-5 md:p-7">
           
           <button
-            className="md:hidden mb-5 bg-[#1c1d1f] text-white px-4 py-2 rounded-lg"
+            className="md:hidden mb-5 bg-[#151f2e] text-white px-4 py-2 rounded-lg"
             onClick={() => setSidebarOpen(true)}>
             <i className="fa-solid fa-bars mr-2" />
             Menu

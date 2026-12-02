@@ -5,49 +5,25 @@ export default function Navbar() {
   const { user, logout } = useAuth();
 
   return (
-    <header className="border-t border-gray-200 bg-white font-['Plus_Jakarta_Sans',system-ui,sans-serif] text-[#1c1d1f]">
-      <div className="mx-auto flex max-w-[1620px] flex-wrap items-center gap-x-5 gap-y-4 px-4 py-3.5 md:flex-nowrap md:gap-x-12 md:px-6 md:py-5">
-        <Link
-          to="/"
-          aria-label="LearnHub home"
-          className={`flex shrink-0 items-center gap-3.5 no-underline `}
-        >
-          <span className="grid h-[46px] w-[46px] place-items-center rounded-[10px] bg-[#a435f0] text-white">
-            <span className="text-3xl font-extrabold leading-none" aria-hidden="true">
-            <i className="fa-solid fa-graduation-cap" />
-            </span>
-          </span>
-          <span className="text-[22px] font-medium tracking-tight sm:text-[28px]">
-            Learn<span className="font-semibold text-[#a435f0]">Hub</span>
-          </span>
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-[#111827]/95 text-white shadow-lg shadow-black/10 backdrop-blur-xl">
+      <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-4 px-5 py-4 lg:px-10">
+        <Link to="/" aria-label="LearnHub home" className="flex shrink-0 items-center gap-3">
+          <span className="grid h-11 w-11 place-items-center rounded-xl bg-[#f00046] text-xl text-white"><i className="fa-solid fa-graduation-cap" /></span>
+          <span className="text-2xl font-bold tracking-tight">Learn<span className="text-[#ff315f]">Hub</span></span>
         </Link>
-      
-        <nav
-          aria-label="Primary"
-          className="ml-auto flex items-center gap-3.5 text-base tracking-tight sm:gap-6 sm:text-lg"
-        >
-          <Link to="/courses" className={`hover:text-[#a435f0] `}>
-            Courses
-          </Link>
+        <nav aria-label="Primary" className="flex items-center gap-4 text-sm font-medium sm:gap-7 sm:text-base">
+          <Link to="/courses" className="text-gray-300 hover:text-[#ff315f]">Courses</Link>
+          <a href="/#categories" className="hidden text-gray-300 hover:text-[#ff315f] sm:block">Categories</a>
+          <a href="/#about" className="hidden text-gray-300 hover:text-[#ff315f] sm:block">About</a>
           {user ? (
-            <button
-              type="button"
-              onClick={logout}
-              className={`cursor-pointer hover:text-[#a435f0] `}
-            >
-              Log out
-            </button>
+            <>
+              <Link to="/student" className="hidden text-gray-300 hover:text-[#ff315f] sm:block">My Profile</Link>
+              <button type="button" onClick={logout} className="rounded-lg border border-white/15 px-4 py-2 text-gray-200 hover:border-[#f00046] hover:text-white">Log out</button>
+            </>
           ) : (
             <>
-              <Link to="/login" className={`hover:text-[#a435f0] `}>
-                Log in
-              </Link>
-              <Link
-                to="/register"
-                className="rounded-[5px] bg-[#a435f0] px-3 py-1.5 font-medium text-white hover:bg-[#8a22d4] sm:px-5 sm:py-[7px]"
-              >
-                Sign up free
-              </Link>
+              <Link to="/login" className="text-gray-300 hover:text-[#ff315f]">Log in</Link>
+              <Link to="/register" className="rounded-lg bg-[#f00046] px-4 py-2.5 font-semibold text-white shadow-lg shadow-red-950/20 hover:bg-[#cf003d]">Sign up</Link>
             </>
           )}
         </nav>

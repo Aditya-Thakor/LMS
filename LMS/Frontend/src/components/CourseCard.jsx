@@ -1,63 +1,28 @@
 import { Link } from "react-router-dom";
+
 export default function CourseCard({ course }) {
   return (
-    <div className="bg-white rounded-xl border border-gray-200 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition duration-300">
-
-      <div className="relative">
-        <img
-          src={course.image}
-          alt={course.title}
-          className="w-full h-48 object-cover"
-        />
-
-        <span className="absolute top-3 left-3 bg-indigo-600 text-white text-xs px-3 py-1 rounded-full">
-          {course.category}
-        </span>
+    <article className="group overflow-hidden rounded-2xl border border-white/10 bg-[#202b3b] transition duration-300 hover:-translate-y-1 hover:border-[#f00046]/50 hover:shadow-2xl hover:shadow-black/30">
+      <div className="relative overflow-hidden">
+        <img src={course.image} alt={course.title} className="h-48 w-full object-cover transition duration-500 group-hover:scale-105" />
+        <span className="absolute left-3 top-3 rounded-full bg-[#f00046] px-3 py-1 text-xs font-semibold text-white">{course.category}</span>
       </div>
-
       <div className="p-5">
-
-        <div className="flex justify-between items-center mb-3">
-          <span className="text-sm text-gray-500">
-            {course.level}
-          </span>
-
-          <span className="flex items-center gap-1 text-yellow-500 text-sm font-semibold">
-            <i className="fa-solid fa-star" />
-            {course.rating}
-          </span>
+        <div className="mb-3 flex items-center justify-between">
+          <span className="text-sm text-gray-400">{course.level}</span>
+          <span className="flex items-center gap-1 text-sm font-semibold text-amber-400"><i className="fa-solid fa-star" />{course.rating}</span>
         </div>
-
-        <h3 className="text-lg font-bold text-gray-900 mb-2 line-clamp-2 min-h-14">
-          {course.title}
-        </h3>
-
-        <p className="text-sm text-gray-500 mb-4">
-          By {course.instructor}
-        </p>
-
-        <div className="flex gap-4 text-xs text-gray-500 mb-5">
-          <span className="flex items-center gap-1">
-            <i className="fa-solid fa-clock" />{course.duration}
-          </span>
-          <span className="flex items-center gap-1">
-         <i className="fa-solid fa-users" />{course.students}
-          </span>
+        <h3 className="mb-2 min-h-14 text-lg font-bold text-white">{course.title}</h3>
+        <p className="mb-4 text-sm text-gray-400">By {course.instructor}</p>
+        <div className="mb-5 flex gap-4 text-xs text-gray-400">
+          <span className="flex items-center gap-1"><i className="fa-solid fa-clock" />{course.duration}</span>
+          <span className="flex items-center gap-1"><i className="fa-solid fa-users" />{course.students}</span>
         </div>
-
-        <div className="border-t pt-4 flex items-center justify-between">
-          <span className="text-xl font-bold text-indigo-600">
-            ₹{course.price}
-          </span>
-
-        
-            <Link to={`/course/${course.id}`} className="bg-indigo-600 text-white px-4 py-2 rounded-lg">
-              View Course <i className="fa-solid fa-arrow-right"/>
-            </Link>
-         
+        <div className="flex items-center justify-between border-t border-white/10 pt-4">
+          <span className="text-xl font-bold text-[#ff315f]">₹{course.price}</span>
+          <Link to={`/course/${course.id}`} className="rounded-lg bg-[#f00046] px-4 py-2 text-sm font-semibold text-white hover:bg-[#cf003d]">View Course <i className="fa-solid fa-arrow-right ml-1" /></Link>
         </div>
-
       </div>
-    </div>
+    </article>
   );
 }

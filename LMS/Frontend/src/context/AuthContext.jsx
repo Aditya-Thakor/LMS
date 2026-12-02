@@ -1,9 +1,11 @@
 
 import { createContext, useContext, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 const AuthContext = createContext(null);
 
-export function AuthProvider({ children, onSearch }) {
+export function AuthProvider({ children }) {
+  const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [user, setUser] = useState(null); 
 
@@ -13,13 +15,14 @@ export function AuthProvider({ children, onSearch }) {
       setQuery,
       submitSearch: () => {
         const q = query.trim();
-        if (q) onSearch?.(q);
+        if (q) navigate(`/courses?search=${encodeURIComponent(q)}`);
+        else navigate("/courses");
       },
       user,
       login: (u = { name: "Learner" }) => setUser(u),
       logout: () => setUser(null),
     }),
-    [query, user, onSearch]
+    [query, user, navigate]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

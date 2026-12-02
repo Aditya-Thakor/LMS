@@ -185,7 +185,7 @@ export default function subAdminD() {
         )}
 
         <aside
-          className={`fixed md:static top-0 left-0 z-40 md:z-0 w-[270px] bg-[#1c1d1f] text-white min-h-screen md:min-h-full p-6 flex flex-col transition-transform ${
+          className={`fixed md:static top-0 left-0 z-40 md:z-0 w-[270px] bg-[#151f2e] text-white min-h-screen md:min-h-full p-6 flex flex-col transition-transform ${
             sidebarOpen
               ? "translate-x-0"
               : "-translate-x-full md:translate-x-0"
@@ -223,7 +223,7 @@ export default function subAdminD() {
                 }}
                 className={`w-full flex items-center gap-4 px-5 py-4 rounded-xl text-left transition ${
                   activeTab === item.name
-                    ? "bg-[#3b244b] text-white"
+                    ? "bg-[#5b1028] text-white"
                     : "text-gray-300 hover:bg-[#292a2d]"
                 }`}
               >
@@ -257,7 +257,7 @@ export default function subAdminD() {
         <main className="flex-1 min-w-0 p-5 md:p-8">
 
           <button
-            className="md:hidden mb-5 bg-[#1c1d1f] text-white px-4 py-2 rounded-lg"
+            className="md:hidden mb-5 bg-[#151f2e] text-white px-4 py-2 rounded-lg"
             onClick={() => setSidebarOpen(true)}
           >
             <i className="fa-solid fa-bars mr-2" />
