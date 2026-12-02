@@ -9,8 +9,8 @@ import Register from "../pages/Auth/Register";
 
 import Admin from "@/dashbords/Admin";
 import SubAdminD from "@/dashbords/SubAdminD";
-import StudentP from "@/student/StudentP";
-import StudentL from "@/student/StudentL";
+import StudentP from "../pages/StudentP";
+
 import CourseDetails from "../components/CourseDetails";
 
 export default function AppRoutes() {
@@ -29,9 +29,7 @@ export default function AppRoutes() {
           <Route path="/subadmin" element={<SubAdminD />} />
 
           <Route path="/student" element={<StudentP />} />
-           <Route path="/learn/:id" element={<StudentL />} />
         </Routes>
-  
       </AuthProvider>
     </BrowserRouter>
   );

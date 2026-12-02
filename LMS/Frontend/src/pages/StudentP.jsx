@@ -147,7 +147,7 @@ export default function StudentProfile() {
 
       <div className="flex min-h-[calc(100vh-72px)]">
 
-        <aside className="hidden md:block w-64 shrink-0 bg-[#1c1d1f] text-white p-5 md:p-6">
+        <aside className="hidden md:block w-64 shrink-0 bg-[#151f2e] text-white p-5 md:p-6">
 
           <h3 className="font-bold text-gray-500 px-3 py-3 uppercase text-xs tracking-wider">
             My Account
