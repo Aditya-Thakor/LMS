@@ -14,16 +14,15 @@ const columns = [
     title: "Teach",
     links: [
       { label: "Become Instructor", href: "/teach" },
-      { label: "Instructor Login", href: "/instructor/login" },
     ],
   },
   {
     title: "Company",
     links: [
       { label: "About Us", href: "/about" },
-      { label: "Careers", href: "/careers" },
+      // { label: "Careers", href: "/careers" },
       { label: "Blog", href: "/blog" },
-      { label: "Press", href: "/press" },
+      // { label: "Press", href: "/press" },
     ],
   },
   {
@@ -32,7 +31,6 @@ const columns = [
       { label: "Help Center", href: "/help" },
       { label: "Terms", href: "/terms" },
       { label: "Privacy", href: "/privacy" },
-      { label: "Admin", href: "/admin" },
     ],
   },
 ];
@@ -62,7 +60,7 @@ const socials = [
 
 export default function Footer() {
   return (
-    <footer className="bg-[#1c1d1f] font-['Plus_Jakarta_Sans',system-ui,sans-serif] text-white">
+    <footer className="bg-[#151f2e] font-['Plus_Jakarta_Sans',system-ui,sans-serif] text-white">
       <div className="mx-auto max-w-[1620px] px-6 pb-8 pt-10">
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-6">
           <div className="col-span-2">
@@ -71,7 +69,7 @@ export default function Footer() {
                 <i className="fa-solid fa-graduation-cap"></i>
               </span>
               <span className="text-xl font-semibold tracking-tight">
-                Learn<span className="text-[#a435f0]">Hub</span>
+                Learn<span className="text-[#f00046]">Hub</span>
               </span>
             </Link>
 
@@ -88,7 +86,7 @@ export default function Footer() {
                     aria-label={social.label}
                     target="_blank"
                     rel="noreferrer"
-                    className="grid h-[50px] w-[50px] place-items-center rounded-full bg-[#2d2e32] text-[#d0d0da] transition-colors hover:bg-[#a435f0] hover:text-white"
+                    className="grid h-[50px] w-[50px] place-items-center rounded-full bg-[#2d2e32] text-[#d0d0da] transition-colors hover:bg-[#f00046] hover:text-white"
                   >
                     <i className={`fa-brands ${social.icon} text-2xl`}></i>
                   </a>
@@ -130,7 +128,7 @@ export default function Footer() {
         type="button"
         aria-label="Back to top"
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-        className="fixed bottom-6 right-6 grid h-[55px] w-[55px] place-items-center rounded-full bg-[#a435f0] text-white shadow-lg transition-colors hover:bg-[#8a22d4]"
+        className="fixed bottom-6 right-6 grid h-[55px] w-[55px] place-items-center rounded-full bg-[#f00046] text-white shadow-lg transition-colors hover:bg-[#cf003d]"
       >
         <i className="fa-solid fa-chevron-up"></i>
       </button>

@@ -1,10 +1,11 @@
 import { useState } from "react";
-// import CourseCard from "@/components/CourseCard";
-import {CourseCard} from '../../components/components';
+import { useSearchParams } from "react-router-dom";
+import CourseCard from "@/components/CourseCard";
 import { courses } from "@/data/courses";
 
 export default function Courses() {
-  const [search, setSearch] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [search, setSearch] = useState(searchParams.get("search") || "");
   const [category, setCategory] = useState("All");
 
   const categories = [
@@ -51,9 +52,9 @@ export default function Courses() {
           role="search"
           onSubmit={(e) => {
             e.preventDefault();
-            submitSearch();
+            setSearchParams(search.trim() ? { search: search.trim() } : {});
           }}
-          className="order-3 flex h-[47px] w-full overflow-hidden rounded-md border border-[#d1d2e0] bg-white focus-within:border-[#a435f0] focus-within:ring-[3px] focus-within:ring-[#a435f0]/20 md:order-none md:max-w-[710px] md:flex-1"
+          className="order-3 flex h-[47px] w-full overflow-hidden rounded-md border border-[#d1d2e0] bg-white focus-within:border-[#f00046] focus-within:ring-[3px] focus-within:ring-[#f00046]/20 md:order-none md:max-w-[710px] md:flex-1"
         >
           <span className="flex items-center pl-3.5 pr-2 text-[#3c3d4a]" aria-hidden="true">
            <i className="fa-solid fa-magnifying-glass"></i>
@@ -68,7 +69,7 @@ export default function Courses() {
           />
           <button
             type="submit"
-            className={`cursor-pointer bg-[#a435f0] px-[15px] text-lg font-medium text-white hover:bg-[#8a22d4] `}
+            className={`cursor-pointer bg-[#f00046] px-[15px] text-lg font-medium text-white hover:bg-[#cf003d] `}
           >
             Search
           </button>
@@ -120,6 +121,7 @@ export default function Courses() {
             <button
               onClick={() => {
                 setSearch("");
+                setSearchParams({});
                 setCategory("All");
               }}
               className="mt-5 text-indigo-600 font-semibold"
