@@ -1,6 +1,8 @@
 
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { courseImages } from "@/assets";
 import { iCourses } from "@/data/iCourses";
 
 const initialUsers = [
@@ -23,13 +25,6 @@ const initialCoupons = [
   { id: 2, code: "LEARN10", discount: 10 },
 ];
 
-const registrations = [
-  { name: "Trupti", email: "admin@lms.com", role: "Admin", initial: "T" },
-  { name: "Jane Smith", email: "jane@lms.com", role: "Instructor", initial: "J" },
-  { name: "Bob Johnson", email: "bob@lms.com", role: "Instructor", initial: "B" },
-];
-
-
 const menuItems = [
   { name: "Dashboard", icon: "fa-solid fa-grip" },
   { name: "Courses", icon: "fa-solid fa-book-open" },
@@ -38,72 +33,114 @@ const menuItems = [
   { name: "Coupons", icon: "fa-solid fa-ticket" },
 ];
 
+const registrations = [
+  { name: "Trupti", email: "admin@lms.com", role: "Admin", initial: "T" },
+  { name: "Jane Smith", email: "jane@lms.com", role: "Instructor", initial: "J" },
+  { name: "Bob Johnson", email: "bob@lms.com", role: "Instructor", initial: "B" },
+];
 
-function AdminNavbar() {
+function AdminNavbar({ search, setSearch, onSearch, user }) {
+  const adminName = user?.name || "Admin";
+
   return (
-    <header className="min-h-[72px] bg-white border-b flex flex-wrap items-center px-5 md:px-8 py-3 gap-4 justify-between">
-
-      <Link to="/" className="flex items-center gap-2 shrink-0">
-        <div className="bg-purple-600 text-white p-2.5 rounded-xl">
-          <i className="fa-solid fa-graduation-cap text-xl" />
-        </div>
-
-        <h1 className="text-2xl font-bold text-gray-900">
-          Learn<span className="text-purple-600">Hub</span>
-        </h1>
+    <header className="sticky top-0 z-20 flex min-h-[72px] flex-wrap items-center justify-between gap-4 border-b border-border bg-white px-5 py-3 shadow-sm md:px-8">
+      <Link
+        to="/"
+        aria-label="LearnHub home"
+        className="flex shrink-0 items-center"
+      >
+        <img
+          src={courseImages.logo}
+          alt="LearnHub Logo"
+          className="h-15 w-auto max-w-[180px] object-contain transition-transform duration-300 hover:scale-105"
+        />
       </Link>
 
-      
+      <form
+        onSubmit={onSearch}
+        className="order-3 flex w-full max-w-md items-center rounded-xl border border-border bg-page px-3 md:order-none"
+      >
+        <i className="fa-solid fa-magnifying-glass text-text-muted" />
 
-      <div className="flex items-center gap-3 md:gap-6">
-        <Link to="/courses" className="hidden sm:block text-gray-800">
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search dashboard..."
+          className="w-full bg-transparent px-3 py-2.5 text-sm outline-none"
+        />
+
+        <button
+          type="submit"
+          className="text-sm font-semibold text-brand-primary"
+        >
+          Search
+        </button>
+      </form>
+
+      <div className="flex items-center gap-3 md:gap-5">
+        <Link
+          to="/courses"
+          className="hidden text-sm font-medium text-text-main hover:text-brand-hover sm:block"
+        >
           Courses
         </Link>
 
-        <span className="hidden md:block text-gray-800">
+        <span className="hidden text-sm text-text-muted md:block">
           Admin Panel
         </span>
 
         <div className="flex items-center gap-2">
-          <span className="w-10 h-10 rounded-full bg-purple-600 text-white flex items-center justify-center font-semibold">
-            T
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-primary font-semibold text-white">
+            {adminName.charAt(0).toUpperCase()}
           </span>
-          <span className="hidden sm:block">Trupti</span>
-          <i className="fa-solid fa-chevron-down text-gray-500 text-xs" />
+
+          <span className="hidden max-w-[120px] truncate text-sm font-semibold text-text-main sm:block">
+            {adminName}
+          </span>
         </div>
       </div>
     </header>
   );
 }
 
-function AdminSidebar({ activeTab, setActiveTab, sidebarOpen, setSidebarOpen }) {
+function AdminSidebar({
+  activeTab,
+  setActiveTab,
+  sidebarOpen,
+  setSidebarOpen,
+  onLogout,
+}) {
   return (
     <>
       {sidebarOpen && (
         <button
+          type="button"
           aria-label="Close sidebar overlay"
           onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 bg-black/50 z-30 md:hidden"
+          className="fixed inset-0 z-30 bg-black/50 md:hidden"
         />
       )}
 
       <aside
-        className={`fixed md:static top-0 left-0 z-40 w-[280px] md:w-[297px] h-screen md:min-h-[calc(100vh-72px)] md:h-auto shrink-0 bg-[#151f2e] text-white p-7 flex flex-col transition-transform duration-300 ${
+        className={`fixed left-0 top-0 z-40 flex h-screen w-[270px] shrink-0 flex-col bg-brand-dark p-6 text-white transition-transform duration-300 md:sticky md:top-[72px] md:h-[calc(100vh-72px)] md:w-[250px] ${
           sidebarOpen
             ? "translate-x-0"
             : "-translate-x-full md:translate-x-0"
         }`}
       >
-        <div className="flex items-center justify-between gap-3 mb-12">
+        <div className="mb-10 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="bg-purple-600 p-2.5 rounded-xl">
+            <div className="rounded-xl bg-brand-mint p-3 text-brand-dark">
               <i className="fa-solid fa-shield-halved text-xl" />
             </div>
+
             <h2 className="text-2xl font-bold">Admin</h2>
           </div>
 
           <button
-            className="md:hidden text-xl"
+            type="button"
+            className="text-xl md:hidden"
             onClick={() => setSidebarOpen(false)}
             aria-label="Close sidebar"
           >
@@ -111,22 +148,23 @@ function AdminSidebar({ activeTab, setActiveTab, sidebarOpen, setSidebarOpen }) 
           </button>
         </div>
 
-        <p className="text-gray-500 text-xs font-bold tracking-widest mb-3 ml-2">
+        <p className="mb-4 ml-2 text-xs font-bold tracking-widest text-gray-400">
           MANAGEMENT
         </p>
 
-        <nav className="space-y-2 flex-1">
+        <nav className="flex-1 space-y-2">
           {menuItems.map((item) => (
             <button
               key={item.name}
+              type="button"
               onClick={() => {
                 setActiveTab(item.name);
                 setSidebarOpen(false);
               }}
-              className={`w-full flex items-center gap-4 px-5 py-4 rounded-xl transition text-left ${
+              className={`flex w-full items-center gap-4 rounded-xl px-4 py-3.5 text-left transition ${
                 activeTab === item.name
-                  ? "bg-[#5b1028] text-white"
-                  : "text-gray-300 hover:bg-[#292a2d]"
+                  ? "bg-brand-mint font-semibold text-brand-dark"
+                  : "text-gray-300 hover:bg-white/10 hover:text-white"
               }`}
             >
               <i className={`${item.icon} w-5 text-center`} />
@@ -135,25 +173,28 @@ function AdminSidebar({ activeTab, setActiveTab, sidebarOpen, setSidebarOpen }) 
           ))}
         </nav>
 
-         <p className="text-gray-500 text-xs font-bold tracking-widest mb-3">
-                    ACCOUNT
-                  </p>
-        
-                  <Link
-                    to="/"
-                    className="flex items-center gap-4 px-5 py-4 text-gray-300 hover:text-white"
-                  >
-                    <i className="fa-solid fa-house w-5" />
-                    View Site
-                  </Link>
-        
-                  <Link
-                    to="/login"
-                    className="flex items-center gap-4 px-5 py-4 text-red-500 hover:text-red-400"
-                  >
-                    <i className="fa-solid fa-right-from-bracket w-5" />
-                    Logout
-                  </Link>
+        <div className="mt-8 border-t border-white/10 pt-5">
+          <p className="mb-3 ml-2 text-xs font-bold tracking-widest text-gray-400">
+            ACCOUNT
+          </p>
+
+          <Link
+            to="/"
+            className="flex items-center gap-4 rounded-xl px-4 py-3 text-gray-300 transition hover:bg-white/10 hover:text-white"
+          >
+            <i className="fa-solid fa-house w-5" />
+            View Site
+          </Link>
+
+          <button
+            type="button"
+            onClick={onLogout}
+            className="flex w-full items-center gap-4 rounded-xl px-4 py-3 text-left text-red-300 transition hover:bg-white/10 hover:text-red-200"
+          >
+            <i className="fa-solid fa-right-from-bracket w-5" />
+            Logout
+          </button>
+        </div>
       </aside>
     </>
   );
@@ -161,25 +202,28 @@ function AdminSidebar({ activeTab, setActiveTab, sidebarOpen, setSidebarOpen }) 
 
 function StatCard({ item }) {
   const colors = {
-    blue: "bg-blue-100 text-blue-500",
+    blue: "bg-blue-100 text-blue-600",
+    green: "bg-brand-light text-brand-primary",
+    orange: "bg-orange-100 text-orange-600",
     purple: "bg-purple-100 text-purple-600",
-    green: "bg-green-100 text-green-600",
-    orange: "bg-orange-100 text-orange-500",
-    yellow: "bg-amber-100 text-amber-500",
-    red: "bg-red-100 text-red-500",
+    yellow: "bg-amber-100 text-amber-600",
+    red: "bg-red-100 text-red-600",
   };
 
   return (
-    <div className="bg-white border border-gray-200 rounded-xl p-5 flex items-center gap-5 min-h-[110px] hover:shadow-md transition">
-      <div className={`${colors[item.color]} p-4 rounded-2xl`}>
+    <div className="flex min-h-[115px] items-center gap-4 rounded-2xl border border-border bg-white p-5 transition hover:-translate-y-1 hover:shadow-md">
+      <div className={`rounded-xl p-4 ${colors[item.color]}`}>
         <i className={`${item.icon} text-xl`} />
       </div>
 
       <div>
-        <h3 className="text-3xl font-bold text-gray-900">
+        <h3 className="text-2xl font-bold text-text-main">
           {item.value}
         </h3>
-        <p className="text-gray-500">{item.title}</p>
+
+        <p className="text-sm text-text-muted">
+          {item.title}
+        </p>
       </div>
     </div>
   );
@@ -188,16 +232,21 @@ function StatCard({ item }) {
 function SectionHeading({ title, subtitle }) {
   return (
     <div className="mb-7">
-      <h1 className="text-3xl font-bold text-gray-900">{title}</h1>
-      <p className="text-gray-500 mt-1">{subtitle}</p>
+      <h1 className="text-2xl font-bold text-text-main md:text-3xl">
+        {title}
+      </h1>
+
+      <p className="mt-1 text-sm text-text-muted">
+        {subtitle}
+      </p>
     </div>
   );
 }
 
 function EmptyState({ message }) {
   return (
-    <div className="border border-dashed border-gray-300 rounded-xl p-8 text-center text-gray-500">
-      <i className="fa-solid fa-folder-open text-3xl mb-3" />
+    <div className="rounded-xl border border-dashed border-border p-8 text-center text-text-muted">
+      <i className="fa-solid fa-folder-open mb-3 text-3xl" />
       <p>{message}</p>
     </div>
   );
@@ -208,29 +257,55 @@ function PrimaryButton({ children, onClick, type = "button" }) {
     <button
       type={type}
       onClick={onClick}
-      className="bg-purple-600 hover:bg-purple-700 text-white px-5 py-2.5 rounded-lg font-semibold transition"
+      className="rounded-lg bg-brand-primary px-5 py-2.5 font-semibold text-white transition hover:bg-brand-dark"
     >
       {children}
     </button>
   );
 }
 
+function StatusBadge({ status }) {
+  const styles = {
+    Published: "bg-brand-light text-brand-primary",
+    Pending: "bg-amber-100 text-amber-700",
+    Rejected: "bg-red-100 text-red-700",
+    Draft: "bg-gray-100 text-gray-600",
+  };
+
+  return (
+    <span
+      className={`rounded-full px-3 py-1 text-xs font-semibold ${
+        styles[status] || styles.Draft
+      }`}
+    >
+      {status || "Draft"}
+    </span>
+  );
+}
 
 export default function Admin() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const adminName = user?.name || "Admin";
+
   const [activeTab, setActiveTab] = useState("Dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [showWelcome, setShowWelcome] = useState(true);
-
   const [search, setSearch] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
 
-  const [courses, setCourses] = useState(iCourses);
+  const [courses, setCourses] = useState(
+    () => (Array.isArray(iCourses) ? iCourses : [])
+  );
+
   const [users, setUsers] = useState(initialUsers);
   const [categories, setCategories] = useState(initialCategories);
   const [coupons, setCoupons] = useState(initialCoupons);
 
   const [courseFormOpen, setCourseFormOpen] = useState(false);
   const [editingCourseId, setEditingCourseId] = useState(null);
+
   const [courseForm, setCourseForm] = useState({
     title: "",
     instructor: "",
@@ -241,14 +316,16 @@ export default function Admin() {
   const [newCategory, setNewCategory] = useState("");
   const [newCoupon, setNewCoupon] = useState("");
   const [newDiscount, setNewDiscount] = useState("10");
-
   const [message, setMessage] = useState("");
 
   const notify = (text) => {
     setMessage(text);
-    window.setTimeout(() => setMessage(""), 2500);
   };
 
+  const handleLogout = () => {
+    logout();
+    navigate("/login", { replace: true });
+  };
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -256,21 +333,25 @@ export default function Admin() {
   };
 
   const matchesSearch = (value) =>
-    String(value).toLowerCase().includes(appliedSearch);
+    String(value ?? "").toLowerCase().includes(appliedSearch);
 
   const filteredCourses = useMemo(
     () =>
       courses.filter((course) =>
-        [course.title, course.instructor, course.category, course.status]
-          .some((value) => String(value).toLowerCase().includes(appliedSearch))
+        [
+          course.title,
+          course.instructor,
+          course.category,
+          course.status,
+        ].some(matchesSearch)
       ),
     [courses, appliedSearch]
   );
 
   const filteredUsers = useMemo(
     () =>
-      users.filter((user) =>
-        [user.name, user.email, user.role].some(matchesSearch)
+      users.filter((item) =>
+        [item.name, item.email, item.role].some(matchesSearch)
       ),
     [users, appliedSearch]
   );
@@ -284,13 +365,13 @@ export default function Admin() {
   const stats = [
     {
       title: "Students",
-      value: users.filter((u) => u.role === "Student").length,
+      value: users.filter((item) => item.role === "Student").length,
       icon: "fa-solid fa-user-graduate",
       color: "blue",
     },
     {
       title: "Instructors",
-      value: users.filter((u) => u.role === "Instructor").length,
+      value: users.filter((item) => item.role === "Instructor").length,
       icon: "fa-solid fa-chalkboard-teacher",
       color: "purple",
     },
@@ -326,32 +407,47 @@ export default function Admin() {
     },
     {
       title: "Pending",
-      value: courses.filter((c) => c.status === "Pending").length,
+      value: courses.filter((course) => course.status === "Pending").length,
       icon: "fa-solid fa-hourglass",
       color: "orange",
     },
   ];
 
- 
+  const pendingCourses = courses.filter(
+    (course) => course.status === "Pending"
+  );
+
+  const changeTab = (tab) => {
+    setActiveTab(tab);
+    setAppliedSearch("");
+    setSearch("");
+    setSidebarOpen(false);
+    setCourseFormOpen(false);
+  };
+
   const openAddCourse = () => {
     setEditingCourseId(null);
+
     setCourseForm({
       title: "",
       instructor: "",
       category: categories[0] || "",
       price: "",
     });
+
     setCourseFormOpen(true);
   };
 
   const openEditCourse = (course) => {
     setEditingCourseId(course.id);
+
     setCourseForm({
-      title: course.title,
-      instructor: course.instructor,
-      category: course.category,
-      price: String(course.price),
+      title: course.title || "",
+      instructor: course.instructor || "",
+      category: course.category || categories[0] || "",
+      price: String(course.price ?? 0),
     });
+
     setCourseFormOpen(true);
   };
 
@@ -361,14 +457,15 @@ export default function Admin() {
     if (
       !courseForm.title.trim() ||
       !courseForm.instructor.trim() ||
-      !courseForm.price ||
+      courseForm.price === "" ||
+      !Number.isFinite(Number(courseForm.price)) ||
       Number(courseForm.price) < 0
     ) {
       notify("Please enter valid course details.");
       return;
     }
 
-    if (editingCourseId) {
+    if (editingCourseId !== null) {
       setCourses((previous) =>
         previous.map((course) =>
           course.id === editingCourseId
@@ -380,6 +477,7 @@ export default function Admin() {
             : course
         )
       );
+
       notify("Course updated successfully!");
     } else {
       setCourses((previous) => [
@@ -388,13 +486,18 @@ export default function Admin() {
           id: Date.now(),
           ...courseForm,
           price: Number(courseForm.price),
+          description: "",
+          thumbnail: "",
+          level: "Beginner",
           status: "Pending",
         },
       ]);
+
       notify("Course added successfully!");
     }
 
     setCourseFormOpen(false);
+    setEditingCourseId(null);
   };
 
   const updateCourseStatus = (id, status) => {
@@ -403,31 +506,46 @@ export default function Admin() {
         course.id === id ? { ...course, status } : course
       )
     );
+
     notify(`Course ${status.toLowerCase()} successfully!`);
   };
 
   const deleteCourse = (id) => {
-    if (!window.confirm("Are you sure you want to delete this course?")) return;
+    if (!window.confirm("Are you sure you want to delete this course?")) {
+      return;
+    }
 
-    setCourses((previous) => previous.filter((course) => course.id !== id));
+    setCourses((previous) =>
+      previous.filter((course) => course.id !== id)
+    );
+
     notify("Course deleted successfully!");
   };
 
   const deleteUser = (id) => {
-    if (!window.confirm("Are you sure you want to delete this user?")) return;
+    if (!window.confirm("Are you sure you want to delete this user?")) {
+      return;
+    }
 
-    setUsers((previous) => previous.filter((user) => user.id !== id));
+    setUsers((previous) =>
+      previous.filter((item) => item.id !== id)
+    );
+
     notify("User deleted successfully!");
   };
 
-  
   const addCategory = (e) => {
     e.preventDefault();
+
     const value = newCategory.trim();
 
     if (!value) return;
 
-    if (categories.some((item) => item.toLowerCase() === value.toLowerCase())) {
+    if (
+      categories.some(
+        (item) => item.toLowerCase() === value.toLowerCase()
+      )
+    ) {
       notify("Category already exists.");
       return;
     }
@@ -439,25 +557,33 @@ export default function Admin() {
 
   const deleteCategory = (category) => {
     if (
-      courses.some((course) => course.category === category) &&
-      !window.confirm("This category is used by courses. Delete it anyway?")
+      courses.some((course) => course.category === category)
     ) {
+      notify("This category is assigned to a course.");
       return;
     }
 
     if (!window.confirm("Delete this category?")) return;
 
-    setCategories((previous) => previous.filter((item) => item !== category));
+    setCategories((previous) =>
+      previous.filter((item) => item !== category)
+    );
+
     notify("Category deleted successfully!");
   };
 
-
   const addCoupon = (e) => {
     e.preventDefault();
+
     const code = newCoupon.trim().toUpperCase();
     const discount = Number(newDiscount);
 
-    if (!code || !Number.isFinite(discount) || discount < 1 || discount > 100) {
+    if (
+      !code ||
+      !Number.isFinite(discount) ||
+      discount < 1 ||
+      discount > 100
+    ) {
       notify("Enter a coupon and discount between 1 and 100.");
       return;
     }
@@ -480,53 +606,69 @@ export default function Admin() {
   const deleteCoupon = (id) => {
     if (!window.confirm("Delete this coupon?")) return;
 
-    setCoupons((previous) => previous.filter((coupon) => coupon.id !== id));
+    setCoupons((previous) =>
+      previous.filter((coupon) => coupon.id !== id)
+    );
+
     notify("Coupon deleted successfully!");
   };
 
-  const pendingCourses = courses.filter((course) => course.status === "Pending");
-
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-page">
       <AdminNavbar
         search={search}
         setSearch={setSearch}
-        onSearch={handleSearch} />
+        onSearch={handleSearch}
+        user={user}
+      />
 
       <div className="flex min-h-[calc(100vh-72px)]">
         <AdminSidebar
           activeTab={activeTab}
-          setActiveTab={(tab) => {
-            setActiveTab(tab);
-            setAppliedSearch("");
-            setSearch("");
-          }}
+          setActiveTab={changeTab}
           sidebarOpen={sidebarOpen}
           setSidebarOpen={setSidebarOpen}
+          onLogout={handleLogout}
         />
 
-        <main className="flex-1 min-w-0 bg-white p-5 md:p-7">
-          
+        <main className="min-w-0 flex-1 p-5 md:p-7">
           <button
-            className="md:hidden mb-5 bg-[#151f2e] text-white px-4 py-2 rounded-lg"
-            onClick={() => setSidebarOpen(true)}>
+            type="button"
+            className="mb-5 rounded-lg bg-brand-dark px-4 py-2.5 text-white md:hidden"
+            onClick={() => setSidebarOpen(true)}
+          >
             <i className="fa-solid fa-bars mr-2" />
             Menu
           </button>
 
-        
           {message && (
-            <div className="bg-green-100 border border-green-300 text-green-800 rounded-lg p-3 mb-5">
-              <i className="fa-solid fa-circle-check mr-2" />
-              {message}
+            <div
+              role="status"
+              className="mb-5 flex items-center justify-between gap-3 rounded-lg border border-brand-mint bg-brand-light p-3 text-brand-dark"
+            >
+              <span className="flex items-center gap-2">
+                <i className="fa-solid fa-circle-check" />
+                {message}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => setMessage("")}
+                aria-label="Close notification"
+              >
+                <i className="fa-solid fa-xmark" />
+              </button>
             </div>
           )}
 
-        
           {activeTab === "Dashboard" && showWelcome && (
-            <div className="bg-[#d1e7dd] border border-[#a3cfbb] text-[#0f5132] rounded-md p-5 flex items-center justify-between mb-5">
-              <p>Welcome back, Trupti!</p>
+            <div className="mb-6 flex items-center justify-between rounded-xl border border-brand-mint bg-brand-light p-5 text-brand-dark">
+              <p className="font-medium">
+                Welcome back, {adminName}!
+              </p>
+
               <button
+                type="button"
                 onClick={() => setShowWelcome(false)}
                 aria-label="Close welcome message"
               >
@@ -535,7 +677,6 @@ export default function Admin() {
             </div>
           )}
 
-         
           {activeTab === "Dashboard" && (
             <>
               <SectionHeading
@@ -543,57 +684,65 @@ export default function Admin() {
                 subtitle="Overview of LearnHub activity"
               />
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-7">
+              <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 {stats.map((item) => (
                   <StatCard key={item.title} item={item} />
                 ))}
               </div>
 
-              <div className="grid grid-cols-1 xl:grid-cols-2 gap-7">
-                <section>
-                  <div className="flex justify-between items-center gap-2 mb-5">
-                    <h2 className="text-xl md:text-2xl font-bold">
+              <div className="grid grid-cols-1 gap-7 xl:grid-cols-2">
+                <section className="rounded-2xl border border-border bg-white p-5">
+                  <div className="mb-5 flex items-center justify-between gap-3">
+                    <h2 className="text-lg font-bold text-text-main">
                       Courses Pending Review
                     </h2>
 
                     <button
-                      onClick={() => setActiveTab("Courses")}
-                      className="text-purple-600 hover:underline whitespace-nowrap"
+                      type="button"
+                      onClick={() => changeTab("Courses")}
+                      className="text-sm font-semibold text-brand-primary hover:underline"
                     >
-                      View All →
+                      View All
                     </button>
                   </div>
 
                   {pendingCourses.length === 0 ? (
-                    <div className="bg-[#d1e7dd] border border-[#a3cfbb] text-[#0f5132] rounded-md p-5 flex items-center gap-3">
-                      <i className="fa-solid fa-circle-check text-lg" />
-                      No courses pending review. All caught up!
+                    <div className="rounded-xl bg-brand-light p-5 text-brand-primary">
+                      <i className="fa-solid fa-circle-check mr-2" />
+                      No courses pending review.
                     </div>
                   ) : (
                     <div className="space-y-3">
                       {pendingCourses.map((course) => (
                         <div
                           key={course.id}
-                          className="border rounded-xl p-4"
+                          className="rounded-xl border border-border p-4"
                         >
-                          <h3 className="font-semibold">{course.title}</h3>
-                          <p className="text-gray-500 text-sm mt-1">
-                            {course.instructor}
+                          <h3 className="font-semibold text-text-main">
+                            {course.title}
+                          </h3>
+
+                          <p className="mt-1 text-sm text-text-muted">
+                            {course.instructor || "Not assigned"}
                           </p>
-                          <div className="flex gap-2 mt-3">
+
+                          <div className="mt-3 flex flex-wrap gap-2">
                             <button
+                              type="button"
                               onClick={() =>
-                                updateCourseStatus(course.id, "Approved")
+                                updateCourseStatus(course.id, "Published")
                               }
-                              className="bg-green-100 text-green-700 px-3 py-1.5 rounded-lg text-sm"
+                              className="rounded-lg bg-brand-light px-3 py-2 text-sm font-semibold text-brand-primary"
                             >
-                              Approve
+                              Publish
                             </button>
+
                             <button
+                              type="button"
                               onClick={() =>
                                 updateCourseStatus(course.id, "Rejected")
                               }
-                              className="bg-red-100 text-red-700 px-3 py-1.5 rounded-lg text-sm"
+                              className="rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-600"
                             >
                               Reject
                             </button>
@@ -604,38 +753,45 @@ export default function Admin() {
                   )}
                 </section>
 
-                <section>
-                  <div className="flex justify-between items-center mb-5">
-                    <h2 className="text-xl md:text-2xl font-bold">
+                <section className="rounded-2xl border border-border bg-white p-5">
+                  <div className="mb-5 flex items-center justify-between">
+                    <h2 className="text-lg font-bold text-text-main">
                       Recent Registrations
                     </h2>
+
                     <button
-                      onClick={() => setActiveTab("Users")}
-                      className="text-purple-600 hover:underline"
+                      type="button"
+                      onClick={() => changeTab("Users")}
+                      className="text-sm font-semibold text-brand-primary hover:underline"
                     >
-                      View All →
+                      View All
                     </button>
                   </div>
 
-                  <div className="space-y-2">
-                    {registrations.map((user) => (
+                  <div className="space-y-3">
+                    {registrations.map((item) => (
                       <div
-                        key={user.email}
-                        className="border rounded-xl p-3 flex items-center justify-between gap-2"
+                        key={item.email}
+                        className="flex items-center justify-between gap-3 rounded-xl border border-border p-3"
                       >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-10 h-10 shrink-0 bg-purple-600 text-white rounded-full flex items-center justify-center">
-                            {user.initial}
+                        <div className="flex min-w-0 items-center gap-3">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-primary font-semibold text-white">
+                            {item.initial}
                           </div>
+
                           <div className="min-w-0">
-                            <h3 className="font-semibold">{user.name}</h3>
-                            <p className="text-gray-500 text-sm truncate">
-                              {user.email}
+                            <h3 className="font-semibold text-text-main">
+                              {item.name}
+                            </h3>
+
+                            <p className="truncate text-sm text-text-muted">
+                              {item.email}
                             </p>
                           </div>
                         </div>
-                        <span className="bg-purple-100 text-purple-700 px-2 py-1 rounded-lg text-xs">
-                          {user.role}
+
+                        <span className="rounded-lg bg-brand-light px-2 py-1 text-xs font-medium text-brand-primary">
+                          {item.role}
                         </span>
                       </div>
                     ))}
@@ -645,14 +801,14 @@ export default function Admin() {
             </>
           )}
 
-          
           {activeTab === "Courses" && (
             <>
-              <div className="flex flex-wrap justify-between items-center gap-3 mb-7">
+              <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
                 <SectionHeading
                   title="Course Management"
                   subtitle="Manage, review and organize all courses"
                 />
+
                 <PrimaryButton onClick={openAddCourse}>
                   <i className="fa-solid fa-plus mr-2" />
                   Add Course
@@ -662,48 +818,55 @@ export default function Admin() {
               {courseFormOpen && (
                 <form
                   onSubmit={saveCourse}
-                  className="bg-white border rounded-xl p-5 mb-6 shadow-sm"
+                  className="mb-6 rounded-2xl border border-border bg-white p-5 shadow-sm"
                 >
-                  <h3 className="font-bold text-lg mb-4">
-                    {editingCourseId ? "Edit Course" : "Add New Course"}
+                  <h3 className="mb-4 text-lg font-bold text-text-main">
+                    {editingCourseId !== null
+                      ? "Edit Course"
+                      : "Add New Course"}
                   </h3>
 
-                  <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="grid gap-4 sm:grid-cols-2">
                     <input
                       required
                       value={courseForm.title}
                       onChange={(e) =>
-                        setCourseForm({ ...courseForm, title: e.target.value })
+                        setCourseForm((previous) => ({
+                          ...previous,
+                          title: e.target.value,
+                        }))
                       }
                       placeholder="Course title"
-                      className="border rounded-lg p-3"
+                      className="rounded-lg border border-border p-3 outline-none focus:border-brand-mint"
                     />
 
                     <input
                       required
                       value={courseForm.instructor}
                       onChange={(e) =>
-                        setCourseForm({
-                          ...courseForm,
+                        setCourseForm((previous) => ({
+                          ...previous,
                           instructor: e.target.value,
-                        })
+                        }))
                       }
                       placeholder="Instructor name"
-                      className="border rounded-lg p-3"
+                      className="rounded-lg border border-border p-3 outline-none focus:border-brand-mint"
                     />
 
                     <select
                       value={courseForm.category}
                       onChange={(e) =>
-                        setCourseForm({
-                          ...courseForm,
+                        setCourseForm((previous) => ({
+                          ...previous,
                           category: e.target.value,
-                        })
+                        }))
                       }
-                      className="border rounded-lg p-3"
+                      className="rounded-lg border border-border p-3 outline-none focus:border-brand-mint"
                     >
                       {categories.map((category) => (
-                        <option key={category}>{category}</option>
+                        <option key={category} value={category}>
+                          {category}
+                        </option>
                       ))}
                     </select>
 
@@ -713,21 +876,25 @@ export default function Admin() {
                       min="0"
                       value={courseForm.price}
                       onChange={(e) =>
-                        setCourseForm({ ...courseForm, price: e.target.value })
+                        setCourseForm((previous) => ({
+                          ...previous,
+                          price: e.target.value,
+                        }))
                       }
                       placeholder="Course price"
-                      className="border rounded-lg p-3"
+                      className="rounded-lg border border-border p-3 outline-none focus:border-brand-mint"
                     />
                   </div>
 
-                  <div className="flex gap-3 mt-5">
+                  <div className="mt-5 flex flex-wrap gap-3">
                     <PrimaryButton type="submit">
                       Save Course
                     </PrimaryButton>
+
                     <button
                       type="button"
                       onClick={() => setCourseFormOpen(false)}
-                      className="border px-5 py-2 rounded-lg"
+                      className="rounded-lg border border-border px-5 py-2.5 font-semibold text-text-main hover:bg-page"
                     >
                       Cancel
                     </button>
@@ -735,9 +902,9 @@ export default function Admin() {
                 </form>
               )}
 
-              <div className="bg-white border rounded-xl overflow-x-auto">
+              <div className="overflow-x-auto rounded-2xl border border-border bg-white">
                 <table className="w-full min-w-[750px] text-left">
-                  <thead className="bg-gray-50 text-gray-600 text-sm">
+                  <thead className="bg-brand-light text-sm text-brand-dark">
                     <tr>
                       <th className="p-4">Course</th>
                       <th className="p-4">Instructor</th>
@@ -750,30 +917,37 @@ export default function Admin() {
 
                   <tbody>
                     {filteredCourses.map((course) => (
-                      <tr key={course.id} className="border-t">
-                        <td className="p-4 font-semibold">{course.title}</td>
-                        <td className="p-4">{course.instructor}</td>
-                        <td className="p-4">{course.category}</td>
-                        <td className="p-4">₹{course.price}</td>
-                        <td className="p-4">
-                          <span
-                            className={`px-3 py-1 rounded-full text-xs ${
-                              course.status === "Approved"
-                                ? "bg-green-100 text-green-700"
-                                : course.status === "Rejected"
-                                ? "bg-red-100 text-red-700"
-                                : "bg-yellow-100 text-yellow-700"
-                            }`}
-                          >
-                            {course.status}
-                          </span>
+                      <tr
+                        key={course.id}
+                        className="border-t border-border"
+                      >
+                        <td className="p-4 font-semibold text-text-main">
+                          {course.title}
                         </td>
+
+                        <td className="p-4 text-text-muted">
+                          {course.instructor || "Not assigned"}
+                        </td>
+
+                        <td className="p-4 text-text-muted">
+                          {course.category}
+                        </td>
+
+                        <td className="p-4 text-text-main">
+                          ₹{course.price}
+                        </td>
+
                         <td className="p-4">
-                          <div className="flex flex-wrap gap-2">
+                          <StatusBadge status={course.status} />
+                        </td>
+
+                        <td className="p-4">
+                          <div className="flex items-center gap-3">
                             <button
+                              type="button"
                               onClick={() => openEditCourse(course)}
                               className="text-blue-600 hover:text-blue-800"
-                              title="Edit"
+                              title="Edit course"
                             >
                               <i className="fa-solid fa-pen" />
                             </button>
@@ -781,30 +955,47 @@ export default function Admin() {
                             {course.status === "Pending" && (
                               <>
                                 <button
+                                  type="button"
                                   onClick={() =>
-                                    updateCourseStatus(course.id, "Approved")
+                                    updateCourseStatus(course.id, "Published")
                                   }
-                                  className="text-green-600"
-                                  title="Approve"
+                                  className="text-brand-primary hover:text-brand-hover"
+                                  title="Publish course"
                                 >
                                   <i className="fa-solid fa-check" />
                                 </button>
+
                                 <button
+                                  type="button"
                                   onClick={() =>
                                     updateCourseStatus(course.id, "Rejected")
                                   }
-                                  className="text-orange-600"
-                                  title="Reject"
+                                  className="text-orange-600 hover:text-orange-800"
+                                  title="Reject course"
                                 >
                                   <i className="fa-solid fa-ban" />
                                 </button>
                               </>
                             )}
 
+                            {course.status === "Rejected" && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateCourseStatus(course.id, "Pending")
+                                }
+                                className="text-amber-600 hover:text-amber-800"
+                                title="Send for review"
+                              >
+                                <i className="fa-solid fa-rotate-left" />
+                              </button>
+                            )}
+
                             <button
+                              type="button"
                               onClick={() => deleteCourse(course.id)}
-                              className="text-red-600"
-                              title="Delete"
+                              className="text-red-600 hover:text-red-800"
+                              title="Delete course"
                             >
                               <i className="fa-solid fa-trash" />
                             </button>
@@ -822,7 +1013,6 @@ export default function Admin() {
             </>
           )}
 
-
           {activeTab === "Users" && (
             <>
               <SectionHeading
@@ -830,9 +1020,9 @@ export default function Admin() {
                 subtitle="View and manage students, instructors and admins"
               />
 
-              <div className="bg-white border rounded-xl overflow-x-auto">
+              <div className="overflow-x-auto rounded-2xl border border-border bg-white">
                 <table className="w-full min-w-[650px] text-left">
-                  <thead className="bg-gray-50 text-gray-600 text-sm">
+                  <thead className="bg-brand-light text-sm text-brand-dark">
                     <tr>
                       <th className="p-4">Name</th>
                       <th className="p-4">Email</th>
@@ -842,26 +1032,37 @@ export default function Admin() {
                   </thead>
 
                   <tbody>
-                    {filteredUsers.map((user) => (
-                      <tr key={user.id} className="border-t">
-                        <td className="p-4 font-semibold">{user.name}</td>
-                        <td className="p-4">{user.email}</td>
+                    {filteredUsers.map((item) => (
+                      <tr
+                        key={item.id}
+                        className="border-t border-border"
+                      >
+                        <td className="p-4 font-semibold text-text-main">
+                          {item.name}
+                        </td>
+
+                        <td className="p-4 text-text-muted">
+                          {item.email}
+                        </td>
+
                         <td className="p-4">
-                          <span className="bg-purple-100 text-purple-700 px-3 py-1 rounded-lg text-xs">
-                            {user.role}
+                          <span className="rounded-lg bg-brand-light px-3 py-1 text-xs font-semibold text-brand-primary">
+                            {item.role}
                           </span>
                         </td>
+
                         <td className="p-4">
-                          {user.role !== "Admin" ? (
+                          {item.role !== "Admin" ? (
                             <button
-                              onClick={() => deleteUser(user.id)}
+                              type="button"
+                              onClick={() => deleteUser(item.id)}
                               className="text-red-600 hover:text-red-800"
                               title="Delete user"
                             >
                               <i className="fa-solid fa-trash" />
                             </button>
                           ) : (
-                            <span className="text-gray-400 text-sm">
+                            <span className="text-sm text-text-muted">
                               Protected
                             </span>
                           )}
@@ -878,7 +1079,6 @@ export default function Admin() {
             </>
           )}
 
-   
           {activeTab === "Categories" && (
             <>
               <SectionHeading
@@ -888,40 +1088,45 @@ export default function Admin() {
 
               <form
                 onSubmit={addCategory}
-                className="bg-white border rounded-xl p-5 mb-6 flex flex-col sm:flex-row gap-3"
+                className="mb-6 flex flex-col gap-3 rounded-2xl border border-border bg-white p-5 sm:flex-row"
               >
                 <input
                   value={newCategory}
                   onChange={(e) => setNewCategory(e.target.value)}
                   placeholder="Enter new category"
-                  className="flex-1 border rounded-lg p-3"
+                  className="min-w-0 flex-1 rounded-lg border border-border p-3 outline-none focus:border-brand-mint"
                 />
+
                 <PrimaryButton type="submit">
                   <i className="fa-solid fa-plus mr-2" />
                   Add Category
                 </PrimaryButton>
               </form>
 
-              <div className="bg-white border rounded-xl p-5">
-                <h2 className="font-bold text-lg mb-4">
+              <div className="rounded-2xl border border-border bg-white p-5">
+                <h2 className="mb-4 text-lg font-bold text-text-main">
                   All Categories ({categories.length})
                 </h2>
 
                 {filteredCategories.map((category) => (
                   <div
                     key={category}
-                    className="flex justify-between items-center border-b last:border-0 py-4"
+                    className="flex items-center justify-between border-b border-border py-4 last:border-0"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="bg-purple-100 text-purple-600 p-3 rounded-lg">
+                      <div className="rounded-lg bg-brand-light p-3 text-brand-primary">
                         <i className="fa-solid fa-folder" />
                       </div>
-                      <span className="font-medium">{category}</span>
+
+                      <span className="font-medium text-text-main">
+                        {category}
+                      </span>
                     </div>
 
                     <button
+                      type="button"
                       onClick={() => deleteCategory(category)}
-                      className="text-red-500 hover:text-red-700"
+                      className="text-red-600 hover:text-red-800"
                       title="Delete category"
                     >
                       <i className="fa-solid fa-trash" />
@@ -936,7 +1141,6 @@ export default function Admin() {
             </>
           )}
 
-      
           {activeTab === "Coupons" && (
             <>
               <SectionHeading
@@ -946,26 +1150,30 @@ export default function Admin() {
 
               <form
                 onSubmit={addCoupon}
-                className="bg-white border rounded-xl p-5 mb-6"
+                className="mb-6 rounded-2xl border border-border bg-white p-5"
               >
-                <h2 className="font-bold text-lg mb-4">Create New Coupon</h2>
+                <h2 className="mb-4 text-lg font-bold text-text-main">
+                  Create New Coupon
+                </h2>
 
-                <div className="grid sm:grid-cols-3 gap-3">
+                <div className="grid gap-3 sm:grid-cols-3">
                   <input
+                    required
                     value={newCoupon}
                     onChange={(e) => setNewCoupon(e.target.value)}
                     placeholder="Coupon code"
-                    className="border rounded-lg p-3"
+                    className="rounded-lg border border-border p-3 outline-none focus:border-brand-mint"
                   />
 
                   <input
+                    required
                     type="number"
                     min="1"
                     max="100"
                     value={newDiscount}
                     onChange={(e) => setNewDiscount(e.target.value)}
                     placeholder="Discount percentage"
-                    className="border rounded-lg p-3"
+                    className="rounded-lg border border-border p-3 outline-none focus:border-brand-mint"
                   />
 
                   <PrimaryButton type="submit">
@@ -975,30 +1183,32 @@ export default function Admin() {
                 </div>
               </form>
 
-              <div className="bg-white border rounded-xl p-5">
-                <h2 className="font-bold text-lg mb-4">
+              <div className="rounded-2xl border border-border bg-white p-5">
+                <h2 className="mb-4 text-lg font-bold text-text-main">
                   Active Coupons ({coupons.length})
                 </h2>
 
-                <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                   {filteredCoupons.map((coupon) => (
                     <div
                       key={coupon.id}
-                      className="border border-dashed border-purple-300 rounded-xl p-5"
+                      className="rounded-xl border border-dashed border-brand-mint p-5"
                     >
-                      <div className="flex justify-between items-start">
+                      <div className="flex items-start justify-between">
                         <div>
-                          <h3 className="font-bold text-xl text-purple-600">
+                          <h3 className="text-xl font-bold text-brand-primary">
                             {coupon.code}
                           </h3>
-                          <p className="text-gray-500 text-sm mt-2">
+
+                          <p className="mt-2 text-sm text-text-muted">
                             {coupon.discount}% discount
                           </p>
                         </div>
 
                         <button
+                          type="button"
                           onClick={() => deleteCoupon(coupon.id)}
-                          className="text-red-500"
+                          className="text-red-600 hover:text-red-800"
                           title="Delete coupon"
                         >
                           <i className="fa-solid fa-trash" />

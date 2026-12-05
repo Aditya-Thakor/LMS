@@ -199,7 +199,7 @@ export const courses = [{
     students: 650,
     duration: "8 Hours",
     level: "Beginner",
-    image: "",
+    image: courseImages.dm,
     description: "Understand digital marketing, SEO, social media marketing and online advertising strategies.",
     whatYouWillLearn: [
       "Digital Marketing Fundamentals",

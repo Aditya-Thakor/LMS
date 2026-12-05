@@ -1,35 +1,77 @@
-
-import { createContext, useContext, useMemo, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useMemo,
+  useState,
+} from "react";
 import { useNavigate } from "react-router-dom";
 
 const AuthContext = createContext(null);
 
+const getStoredUser = () => {
+  try {
+    const storedUser = localStorage.getItem("learnhub_user");
+    return storedUser ? JSON.parse(storedUser) : null;
+  } catch {
+    localStorage.removeItem("learnhub_user");
+    return null;
+  }
+};
+
 export function AuthProvider({ children }) {
   const navigate = useNavigate();
+
   const [query, setQuery] = useState("");
-  const [user, setUser] = useState(null); 
+  const [user, setUser] = useState(getStoredUser);
+
+  const login = (userData = { name: "Learner" }) => {
+    localStorage.setItem("learnhub_user", JSON.stringify(userData));
+    setUser(userData);
+  };
+
+  const logout = () => {
+    localStorage.removeItem("learnhub_user");
+    setUser(null);
+    setQuery("");
+    navigate("/login", { replace: true });
+  };
+
+  const submitSearch = () => {
+    const searchQuery = query.trim();
+
+    if (searchQuery) {
+      navigate(`/courses?search=${encodeURIComponent(searchQuery)}`);
+    } else {
+      navigate("/courses");
+    }
+  };
 
   const value = useMemo(
     () => ({
       query,
       setQuery,
-      submitSearch: () => {
-        const q = query.trim();
-        if (q) navigate(`/courses?search=${encodeURIComponent(q)}`);
-        else navigate("/courses");
-      },
+      submitSearch,
       user,
-      login: (u = { name: "Learner" }) => setUser(u),
-      logout: () => setUser(null),
+      login,
+      logout,
+      isAuthenticated: Boolean(user),
     }),
-    [query, user, navigate]
+    [query, user]
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth() {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error("useAuth must be used inside <AuthProvider>");
-  return ctx;
+  const context = useContext(AuthContext);
+
+  if (!context) {
+    throw new Error("useAuth must be used inside <AuthProvider>");
+  }
+
+  return context;
 }
