@@ -1,6 +1,6 @@
+import { courseImages } from "@/assets";
 
-export const courses = [
-  {
+export const courses = [{
     id: 1,
     title: "Complete React JS Developer Course",
     instructor: "John Smith",
@@ -11,7 +11,7 @@ export const courses = [
     students: 1250,
     duration: "12 Hours",
     level: "Beginner",
-    image: "https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=600",
+    image: courseImages.react,
     description: "Master React JS from beginner to advanced level. Learn to build modern, responsive and interactive web applications.",
     whatYouWillLearn: [
       "Introduction to React JS",
@@ -51,7 +51,7 @@ export const courses = [
     students: 1980,
     duration: "20 Hours",
     level: "Intermediate",
-    image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=600",
+    image: courseImages.mern,
     description: "Become a full stack developer by learning MongoDB, Express, React and Node.js.",
     whatYouWillLearn: [
       "HTML CSS and JavaScript",
@@ -91,7 +91,7 @@ export const courses = [
     students: 1850,
     duration: "15 Hours",
     level: "Beginner",
-    image: "https://images.unsplash.com/photo-1526379095098-d400fd0bf935?w=600",
+    image: courseImages.python,
     description: "Learn Python programming from basics to advanced concepts with practical projects.",
     whatYouWillLearn: [
       "Python Fundamentals",
@@ -127,7 +127,7 @@ export const courses = [
     students: 720,
     duration: "10 Hours",
     level: "Beginner",
-    image: "https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?w=600",
+    image: courseImages.UIUX,
     description: "Learn professional UI UX design and create beautiful website and mobile app interfaces using Figma.",
     whatYouWillLearn: [
       "UI UX Fundamentals",
@@ -163,7 +163,7 @@ export const courses = [
     students: 1100,
     duration: "14 Hours",
     level: "Intermediate",
-    image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600",
+    image: courseImages.js,
     description: "Learn modern JavaScript and develop interactive websites with practical coding examples.",
     whatYouWillLearn: [
       "JavaScript Fundamentals",
@@ -199,7 +199,7 @@ export const courses = [
     students: 650,
     duration: "8 Hours",
     level: "Beginner",
-    image: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600",
+    image: courseImages.dm,
     description: "Understand digital marketing, SEO, social media marketing and online advertising strategies.",
     whatYouWillLearn: [
       "Digital Marketing Fundamentals",

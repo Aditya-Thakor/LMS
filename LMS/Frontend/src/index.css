@@ -1,53 +1,130 @@
 @import "tailwindcss";
 
-:root {
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #f9fafb;
-  background: #111827;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+@theme {
+  --color-brand-dark: #102A2A;
+  --color-brand-primary: #1F4545;
+  --color-brand-mint: #65BFA8;
+  --color-brand-hover: #45A98F;
+  --color-brand-light: #DDF3E9;
+
+  --color-page: #F5F7F2;
+  --color-text-main: #18332E;
+  --color-text-muted: #71847D;
+  --color-border: #DCE7E1;
 }
 
-html { scroll-behavior: smooth; }
-body { margin: 0; min-width: 320px; min-height: 100vh; background: #111827; color: #f9fafb; }
-button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
-button, a { transition: all .2s ease; }
 
-/* LearnHub dark navy + Devstree red theme */
-.bg-white { background-color: #202b3b !important; }
-.bg-gray-50, .bg-gray-100 { background-color: #111827 !important; }
-.bg-gray-200 { background-color: #374151 !important; }
-.bg-gray-800 { background-color: #1f2937 !important; }
-.bg-gray-900 { background-color: #0b1220 !important; }
-.text-gray-900, .text-gray-800, .text-gray-700 { color: #f9fafb !important; }
-.text-gray-600, .text-gray-500, .text-gray-400 { color: #aeb8c7 !important; }
-.border-gray-100, .border-gray-200, .border-gray-300, .border-gray-400, .border-gray-500 { border-color: rgba(255,255,255,.13) !important; }
-.border { border-color: rgba(255,255,255,.13); }
-.bg-indigo-50, .bg-purple-50, .bg-purple-100, .bg-indigo-100 { background-color: rgba(240,0,70,.12) !important; }
-.text-indigo-600, .text-indigo-700, .text-purple-600, .text-purple-700 { color: #ff315f !important; }
-.bg-indigo-600, .bg-indigo-700, .bg-purple-600 { background-color: #f00046 !important; }
-.hover\:bg-indigo-700:hover, .hover\:bg-purple-700:hover, .hover\:bg-indigo-800:hover { background-color: #cf003d !important; }
-.hover\:text-indigo-600:hover, .hover\:text-purple-600:hover { color: #ff5278 !important; }
-.text-blue-600 { color: #ff315f !important; }
-.bg-blue-600 { background-color: #f00046 !important; }
-.focus\:border-blue-500:focus, .focus\:border-indigo-500:focus { border-color: #f00046 !important; }
-.focus\:ring-blue-100:focus, .focus\:ring-indigo-100:focus { --tw-ring-color: rgba(240,0,70,.2) !important; }
-
-input, textarea, select {
-  color: #f9fafb;
-  background-color: rgba(255,255,255,.07);
-  border-color: rgba(255,255,255,.18);
+* {
+  box-sizing: border-box;
 }
-input::placeholder, textarea::placeholder { color: #9ca3af; }
-select option { background: #1f2937; color: #f9fafb; }
 
-.learnhub-glass {
-  background: rgba(255,255,255,.075);
-  border: 1px solid rgba(255,255,255,.2);
-  box-shadow: 0 24px 70px rgba(0,0,0,.25);
-  backdrop-filter: blur(18px);
+html {
+  scroll-behavior: smooth;
 }
-.learnhub-dots {
-  background-image: radial-gradient(rgba(255,255,255,.16) 1px, transparent 1px);
-  background-size: 28px 28px;
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background-color: #F5F7F2;
+  color: #18332E;
+  font-family: Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+
+.theme-dark {
+  background-color: #102A2A;
+  color: #F5F7F2;
+}
+
+.theme-primary {
+  background-color: #1F4545;
+  color: #FFFFFF;
+}
+
+.theme-light {
+  background-color: #F5F7F2;
+  color: #18332E;
+}
+
+.theme-card {
+  background-color: #FFFFFF;
+  border: 1px solid #DCE7E1;
+  border-radius: 16px;
+}
+
+.theme-button {
+  background-color: #65BFA8;
+  color: #102A2A;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+.theme-button:hover {
+  background-color: #45A98F;
+}
+
+.theme-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background-color: #F5F7F2;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #B8D5C9;
+  border-radius: 20px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #65BFA8;
+}
+
+
+input,
+textarea,
+select {
+  color: #18332E;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #9AA9A2;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+}
+
+
+a {
+  transition: color 0.2s ease;
+}
+
+img {
+  max-width: 100%;
 }
