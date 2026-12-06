@@ -1,9 +1,9 @@
-import reactImage from './Futuristic React Neon Course Banner.png';
+import reactImage from './React.jpeg';
 import mernImage from './MERN Stack Neon Tech Showcase.png';
-import pythonImage from './Futuristic Python Learning Workspace.png';
-import UIUXImage from './Neon UI_UX Design Studio.png';
-import jsImage from './Neon JavaScript Developer Workspace.png';
-import dmImage from './Digital Marketing Course Banner.png';
+import pythonImage from './Python Basics_ Learn, Code, Grow.png';
+import UIUXImage from './UI_UXdesign.jpeg';
+import jsImage from './JS.jpeg';
+import dmImage from './Digital Marketing Growth Banner.png';
 import logoImage  from "./LearnHub_ Dynamic Learning Emblem.png";
 export const courseImages = {
   react: reactImage,
