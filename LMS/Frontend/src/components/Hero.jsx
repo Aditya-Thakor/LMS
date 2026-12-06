@@ -1,5 +1,5 @@
 import { useAuth } from "../context/AuthContext";
-
+import {courseImages} from "../assets";
 function Hero() {
   const { query, setQuery, submitSearch } = useAuth();
 
@@ -83,7 +83,7 @@ function Hero() {
           <div className="absolute -inset-3 rounded-3xl bg-[#65BFA8]/20 blur-xl"></div>
 
           <img
-            src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?w=900"
+            src={courseImages.hero}
             alt="Students learning together"
             className="relative h-80 w-full rounded-3xl border border-[#DCE7E1] object-cover shadow-2xl shadow-[#18332E]/10 sm:h-96"
           />
