@@ -1,624 +1,929 @@
+
+import { courseImages } from "../assets";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+
+import {
+  faUser,
+  faBookOpen,
+  faAward,
+  faCamera,
+  faGraduationCap,
+  faChartLine,
+  faCircleCheck,
+  faArrowLeft,
+  faXmark,
+  faRightFromBracket,
+  faPenToSquare,
+  faFloppyDisk,
+  faLocationDot,
+  faPhone,
+  faEnvelope,
+  faCertificate,
+  faMagnifyingGlass,
+  faGear,
+} from "@fortawesome/free-solid-svg-icons";
+
 import { sCourses } from "../data/sCourses";
 
 const initialStudent = {
-  name: "Shreya Patel",
-  email: "student@learnhub.com",
-  phone: "+91 9876543210",
-  location: "Ahmedabad, Gujarat",
+  name: "Learner",
+  email: "",
+  phone: "",
+  location: "",
   bio: "Passionate learner interested in web development and technology.",
   avatar: "",
 };
 
-export default function StudentProfile() {
-  const [student, setStudent] = useState(initialStudent);
+const getSavedStudent = (user) => {
+  try {
+    const saved = localStorage.getItem("learnhub_student_profile");
+    const profile = saved ? JSON.parse(saved) : {};
+
+    return {
+      ...initialStudent,
+      ...profile,
+      name: profile.name || user?.name || initialStudent.name,
+      email: user?.email || profile.email || initialStudent.email,
+    };
+  } catch {
+    return {
+      ...initialStudent,
+      name: user?.name || initialStudent.name,
+      email: user?.email || initialStudent.email,
+    };
+  }
+};
+
+const menuItems = [
+  { name: "Profile", icon: faUser },
+  { name: "My Courses", icon: faBookOpen },
+  { name: "Certificates", icon: faAward },
+  { name: "Settings", icon: faGear },
+];
+
+const inputClass =
+  "w-full rounded-xl border border-border bg-white px-4 py-3 text-sm text-text-main outline-none transition placeholder:text-text-muted/70 focus:border-brand-mint focus:ring-2 focus:ring-brand-light disabled:cursor-not-allowed disabled:bg-page disabled:text-text-muted";
+
+export default function StudentP() {
+  const { user, logout } = useAuth();
+
+  const [student, setStudent] = useState(() => getSavedStudent(user));
+  const [savedStudent, setSavedStudent] = useState(() => getSavedStudent(user));
   const [activeTab, setActiveTab] = useState("Profile");
   const [editing, setEditing] = useState(false);
   const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("success");
 
   const fileRef = useRef(null);
 
-  const courses = sCourses;
+  const courses = Array.isArray(sCourses) ? sCourses : [];
 
-  const completed = courses.filter(
-    (course) => course.progress === 100
-  ).length;
-
-  const averageProgress = courses.length
-    ? Math.round(
-        courses.reduce(
-          (sum, course) => sum + course.progress,
-          0
-        ) / courses.length
-      )
-    : 0;
-
-  const earnedCertificates = courses.filter(
-    (course) => course.progress === 100
+  const completedCourses = courses.filter(
+    (course) => Number(course.progress) >= 100
   );
 
-  const menu = [
-    { name: "Profile", icon: "fa-user" },
-    { name: "My Courses", icon: "fa-book-open" },
-    { name: "Certificates", icon: "fa-certificate" },
-    // { name: "Settings", icon: "fa-gear" },
-  ];
+  const averageProgress =
+    courses.length > 0
+      ? Math.round(
+          courses.reduce((total, course) => {
+            const progress = Math.min(
+              100,
+              Math.max(0, Number(course.progress) || 0)
+            );
 
-  const updateStudent = (e) => {
-    const { name, value } = e.target;
+            return total + progress;
+          }, 0) / courses.length
+        )
+      : 0;
 
-    setStudent((previous) => ({
-      ...previous,
+  const showMessage = (text, type = "success") => {
+    setMessage(text);
+    setMessageType(type);
+  };
+
+  const updateStudent = (event) => {
+    const { name, value } = event.target;
+
+    setStudent((prev) => ({
+      ...prev,
       [name]: value,
     }));
   };
 
-  const saveProfile = (e) => {
-    e.preventDefault();
+  const saveProfile = (event) => {
+    event.preventDefault();
 
-    setEditing(false);
-    setMessage("Profile updated successfully!");
+    const updatedStudent = {
+      ...student,
+      name: student.name.trim(),
+      email: user?.email || student.email,
+    };
 
-    setTimeout(() => {
-      setMessage("");
-    }, 3000);
+    if (updatedStudent.name.length < 2) {
+      showMessage("Name must contain at least 2 characters.", "error");
+      return;
+    }
+
+    try {
+      localStorage.setItem(
+        "learnhub_student_profile",
+        JSON.stringify(updatedStudent)
+      );
+
+      setStudent(updatedStudent);
+      setSavedStudent(updatedStudent);
+      setEditing(false);
+
+      showMessage("Profile updated successfully!");
+    } catch {
+      showMessage(
+        "Unable to save profile. Please use a smaller profile image.",
+        "error"
+      );
+    }
   };
 
-  const uploadImage = (e) => {
-  //   const file = e.target.files?.[0];
+  const cancelEditing = () => {
+    setStudent(savedStudent);
+    setEditing(false);
+    showMessage("Changes cancelled.", "info");
+  };
 
-  //   if (!file) return;
+  const uploadImage = (event) => {
+    const file = event.target.files?.[0];
 
-  //   if (!file.type.startsWith("image/")) {
-  //     setMessage("Please select a valid image.");
-  //     e.target.value = "";
-  //     return;
-  //   }
+    if (!file) return;
 
-  //   if (file.size > 2 * 1024 * 1024) {
-  //     setMessage("Image must be smaller than 2 MB.");
-  //     e.target.value = "";
-  //     return;
-  //   }
+    if (!file.type.startsWith("image/")) {
+      showMessage("Please select a valid image file.", "error");
+      event.target.value = "";
+      return;
+    }
 
-  //   const reader = new FileReader();
+    if (file.size > 2 * 1024 * 1024) {
+      showMessage("Image size must be less than 2 MB.", "error");
+      event.target.value = "";
+      return;
+    }
 
-  //   reader.onload = () => {
-  //     setStudent((previous) => ({
-  //       ...previous,
-  //       avatar: reader.result,
-  //     }));
+    const reader = new FileReader();
 
-  //     setMessage("Profile photo updated!");
+    reader.onload = () => {
+      const updatedStudent = {
+        ...student,
+        avatar: reader.result,
+      };
 
-  //     setTimeout(() => {
-  //       setMessage("");
-  //     }, 3000);
-  //   };
+      try {
+        localStorage.setItem(
+          "learnhub_student_profile",
+          JSON.stringify(updatedStudent)
+        );
 
-  //   reader.readAsDataURL(file);
-  //   e.target.value = "";
-   };
+        setStudent(updatedStudent);
+        setSavedStudent(updatedStudent);
+        showMessage("Profile photo updated successfully!");
+      } catch {
+        showMessage(
+          "Unable to save photo. Please try a smaller image.",
+          "error"
+        );
+      }
+    };
+
+    reader.onerror = () => {
+      showMessage("Unable to upload image. Please try again.", "error");
+    };
+
+    reader.readAsDataURL(file);
+    event.target.value = "";
+  };
 
   const changeTab = (tab) => {
+    if (editing) {
+      setStudent(savedStudent);
+      setEditing(false);
+    }
+
     setActiveTab(tab);
-    setEditing(false);
+    setMessage("");
   };
 
-  return (
-    <div className="min-h-screen bg-gray-50">
+  const handleLogout = () => {
+    logout();
+  };
 
-      <header className="bg-white border-b border-gray-200 px-5 md:px-10 py-4 flex justify-between items-center sticky top-0 z-40">
+  const renderProfile = () => (
+    <div className="space-y-6">
+      <div className="theme-card overflow-hidden">
+        <div className="bg-brand-dark px-6 py-8 text-white sm:px-8">
+          <div className="flex flex-col items-center gap-5 sm:flex-row">
+            <div className="relative">
+              <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-white/20 bg-brand-primary text-3xl font-bold text-brand-mint">
+                {student.avatar ? (
+                  <img
+                    src={student.avatar}
+                    alt="Student profile"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  (student.name || "U").charAt(0).toUpperCase()
+                )}
+              </div>
 
-        <Link to="/" className="flex items-center gap-2">
-          <div className="bg-purple-600 text-white p-2.5 rounded-xl">
-            <i className="fa-solid fa-graduation-cap text-xl" />
+              <button
+                type="button"
+                onClick={() => fileRef.current?.click()}
+                className="absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center rounded-full border-2 border-brand-dark bg-brand-mint text-brand-dark transition hover:bg-brand-hover"
+                title="Upload profile photo"
+                aria-label="Upload profile photo"
+              >
+                <FontAwesomeIcon icon={faCamera} />
+              </button>
+
+              <input
+                ref={fileRef}
+                type="file"
+                accept="image/*"
+                onChange={uploadImage}
+                className="hidden"
+              />
+            </div>
+
+            <div className="text-center sm:text-left">
+              <p className="mb-1 text-sm font-medium text-brand-mint">
+                Student Account
+              </p>
+
+              <h2 className="text-2xl font-bold">
+                {student.name}
+              </h2>
+
+              <p className="mt-1 text-sm text-white/70">
+                {student.email}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center sm:px-8">
+          <div>
+            <h3 className="text-lg font-bold text-text-main">
+              Personal Information
+            </h3>
+
+            <p className="mt-1 text-sm text-text-muted">
+              Manage your personal profile details.
+            </p>
           </div>
 
-          <h1 className="text-2xl font-bold text-gray-900">
-            Learn<span className="text-purple-600">Hub</span>
-          </h1>
-        </Link>
+          {!editing && (
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              className="theme-button flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm"
+            >
+              <FontAwesomeIcon icon={faPenToSquare} />
+              Edit Profile
+            </button>
+          )}
+        </div>
 
-        <div className="flex items-center gap-4">
+        <form
+          onSubmit={saveProfile}
+          className="space-y-5 px-6 pb-8 sm:px-8"
+        >
+          <div className="grid gap-5 md:grid-cols-2">
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-text-main">
+                Full Name
+              </label>
+
+              <input
+                type="text"
+                name="name"
+                value={student.name}
+                onChange={updateStudent}
+                disabled={!editing}
+                required
+                minLength={2}
+                className={inputClass}
+                placeholder="Enter your full name"
+              />
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-text-main">
+                Email Address
+              </label>
+
+              <div className="relative">
+                <FontAwesomeIcon
+                  icon={faEnvelope}
+                  className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted"
+                />
+
+                <input
+                  type="email"
+                  value={student.email}
+                  disabled
+                  className={`${inputClass} pl-11`}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-text-main">
+                Phone Number
+              </label>
+
+              <div className="relative">
+                <FontAwesomeIcon
+                  icon={faPhone}
+                  className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted"
+                />
+
+                <input
+                  type="tel"
+                  name="phone"
+                  value={student.phone}
+                  onChange={updateStudent}
+                  disabled={!editing}
+                  className={`${inputClass} pl-11`}
+                  placeholder="Enter phone number"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-2 block text-sm font-semibold text-text-main">
+                Location
+              </label>
+
+              <div className="relative">
+                <FontAwesomeIcon
+                  icon={faLocationDot}
+                  className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted"
+                />
+
+                <input
+                  type="text"
+                  name="location"
+                  value={student.location}
+                  onChange={updateStudent}
+                  disabled={!editing}
+                  className={`${inputClass} pl-11`}
+                  placeholder="Enter your location"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-2 block text-sm font-semibold text-text-main">
+              About Me
+            </label>
+
+            <textarea
+              name="bio"
+              value={student.bio}
+              onChange={updateStudent}
+              disabled={!editing}
+              rows={4}
+              className={`${inputClass} resize-none`}
+              placeholder="Write something about yourself..."
+            />
+          </div>
+
+          {editing && (
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="submit"
+                className="theme-button flex items-center gap-2 rounded-xl px-6 py-3 text-sm"
+              >
+                <FontAwesomeIcon icon={faFloppyDisk} />
+                Save Changes
+              </button>
+
+              <button
+                type="button"
+                onClick={cancelEditing}
+                className="flex items-center gap-2 rounded-xl border border-border px-6 py-3 text-sm font-semibold text-text-main transition hover:bg-page"
+              >
+                <FontAwesomeIcon icon={faXmark} />
+                Cancel
+              </button>
+            </div>
+          )}
+        </form>
+      </div>
+    </div>
+  );
+
+  const renderCourses = () => (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold text-text-main">
+          My Courses
+        </h2>
+
+        <p className="mt-2 text-sm text-text-muted">
+          Continue learning and track your course progress.
+        </p>
+      </div>
+
+      {courses.length === 0 ? (
+        <div className="theme-card p-10 text-center">
+          <FontAwesomeIcon
+            icon={faBookOpen}
+            className="text-4xl text-brand-primary"
+          />
+
+          <h3 className="mt-4 text-lg font-bold text-text-main">
+            No courses enrolled yet
+          </h3>
+
+          <p className="mt-2 text-sm text-text-muted">
+            Explore our courses and start learning today.
+          </p>
 
           <Link
             to="/courses"
-            className="hidden sm:block text-gray-600 hover:text-purple-600 font-medium"
+            className="theme-button mt-5 inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm"
           >
+            <FontAwesomeIcon icon={faMagnifyingGlass} />
             Browse Courses
           </Link>
+        </div>
+      ) : (
+        <div className="grid gap-6 md:grid-cols-2">
+          {courses.map((course) => {
+            const progress = Math.min(
+              100,
+              Math.max(0, Number(course.progress) || 0)
+            );
 
-          <div className="w-10 h-10 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold overflow-hidden">
-            {student.avatar ? (
-              <img
-                src={student.avatar}
-                alt="Student"
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              student.name.charAt(0).toUpperCase()
-            )}
+            return (
+              <div
+                key={course.id}
+                className="theme-card overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+              >
+                <div className="h-44 overflow-hidden bg-brand-light">
+                  {course.image ? (
+                    <img
+                      src={course.image}
+                      alt={course.title}
+                      className="h-full w-full object-cover transition duration-300 hover:scale-105"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center">
+                      <FontAwesomeIcon
+                        icon={faGraduationCap}
+                        className="text-5xl text-brand-primary"
+                      />
+                    </div>
+                  )}
+                </div>
+
+                <div className="p-5">
+                  <span className="rounded-full bg-brand-light px-3 py-1 text-xs font-semibold text-brand-primary">
+                    {course.category || "General"}
+                  </span>
+
+                  <h3 className="mt-4 text-lg font-bold text-text-main">
+                    {course.title}
+                  </h3>
+
+                  <p className="mt-2 text-sm text-text-muted">
+                    Instructor: {course.instructor || "LearnHub"}
+                  </p>
+
+                  <div className="mt-5">
+                    <div className="mb-2 flex justify-between text-sm">
+                      <span className="font-medium text-text-main">
+                        Course Progress
+                      </span>
+
+                      <span className="font-bold text-brand-primary">
+                        {progress}%
+                      </span>
+                    </div>
+
+                    <div
+                      className="h-2 overflow-hidden rounded-full bg-brand-light"
+                      role="progressbar"
+                      aria-label={`${course.title} progress`}
+                      aria-valuenow={progress}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                    >
+                      <div
+                        className="h-full rounded-full bg-brand-mint transition-all duration-500"
+                        style={{ width: `${progress}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  {progress === 100 ? (
+                    <div className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-brand-light px-4 py-3 text-sm font-semibold text-brand-primary">
+                      <FontAwesomeIcon icon={faCircleCheck} />
+                      Course Completed
+                    </div>
+                  ) : (
+                    <Link
+                      to={`/learn/${course.id}`}
+                      className="theme-button mt-5 flex items-center justify-center gap-2 rounded-xl py-3 text-sm"
+                    >
+                      Continue Learning
+                      <FontAwesomeIcon
+                        icon={faArrowLeft}
+                        className="rotate-180"
+                      />
+                    </Link>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+
+  const renderCertificates = () => (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold text-text-main">
+          My Certificates
+        </h2>
+
+        <p className="mt-2 text-sm text-text-muted">
+          Certificates earned after completing your courses.
+        </p>
+      </div>
+
+      {completedCourses.length === 0 ? (
+        <div className="theme-card p-10 text-center">
+          <FontAwesomeIcon
+            icon={faAward}
+            className="text-5xl text-brand-primary"
+          />
+
+          <h3 className="mt-4 text-lg font-bold text-text-main">
+            No certificates available
+          </h3>
+
+          <p className="mt-2 text-sm text-text-muted">
+            Complete a course to earn your certificate.
+          </p>
+        </div>
+      ) : (
+        <div className="grid gap-5 md:grid-cols-2">
+          {completedCourses.map((course) => (
+            <div
+              key={course.id}
+              className="theme-card border-t-4 border-t-brand-mint p-6"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <FontAwesomeIcon
+                    icon={faCertificate}
+                    className="text-3xl text-brand-primary"
+                  />
+
+                  <h3 className="mt-4 text-lg font-bold text-text-main">
+                    {course.title}
+                  </h3>
+
+                  <p className="mt-2 text-sm text-text-muted">
+                    Successfully completed
+                  </p>
+                </div>
+
+                <span className="shrink-0 rounded-full bg-brand-light px-3 py-1 text-xs font-bold text-brand-primary">
+                  Completed
+                </span>
+              </div>
+
+              <div className="mt-5 border-t border-border pt-4">
+                <p className="text-sm text-text-muted">
+                  Awarded to
+                </p>
+
+                <p className="mt-1 font-semibold text-text-main">
+                  {student.name}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+
+  const renderSettings = () => (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold text-text-main">
+          Account Settings
+        </h2>
+
+        <p className="mt-2 text-sm text-text-muted">
+          Manage your LearnHub account information.
+        </p>
+      </div>
+
+      <div className="theme-card divide-y divide-border">
+        <div className="p-6">
+          <h3 className="font-bold text-text-main">
+            Account Information
+          </h3>
+
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <div>
+              <p className="text-xs text-text-muted">
+                Email Address
+              </p>
+
+              <p className="mt-1 font-medium text-text-main">
+                {student.email}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-xs text-text-muted">
+                Account Role
+              </p>
+
+              <p className="mt-1 font-medium capitalize text-text-main">
+                {user?.role || "Student"}
+              </p>
+            </div>
           </div>
+        </div>
 
+        <div className="p-6">
+          <h3 className="font-bold text-text-main">
+            Profile Management
+          </h3>
+
+          <p className="mt-2 text-sm text-text-muted">
+            Update your name, phone number, location and profile photo.
+          </p>
+
+          <button
+            type="button"
+            onClick={() => changeTab("Profile")}
+            className="theme-button mt-4 rounded-xl px-5 py-3 text-sm"
+          >
+            Manage Profile
+          </button>
+        </div>
+
+        <div className="p-6">
+          <h3 className="font-bold text-text-main">
+            Account Access
+          </h3>
+
+          <p className="mt-2 text-sm text-text-muted">
+            Sign out from your student account.
+          </p>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="mt-4 inline-flex items-center gap-2 rounded-xl border border-red-200 px-5 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+          >
+            <FontAwesomeIcon icon={faRightFromBracket} />
+            Logout
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderContent = () => {
+    switch (activeTab) {
+      case "My Courses":
+        return renderCourses();
+
+      case "Certificates":
+        return renderCertificates();
+
+      case "Settings":
+        return renderSettings();
+
+      default:
+        return renderProfile();
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-page">
+      <header className="sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-[1600px] items-center justify-between px-4 sm:px-6 lg:px-8">
+          <Link
+            to="/"
+            aria-label="LearnHub home"
+            className="flex shrink-0 items-center"
+          >
+            <img
+              src={courseImages.logo}
+              alt="LearnHub Logo"
+              className="h-15 w-auto max-w-[180px] object-contain transition-transform duration-300 hover:scale-105"
+            />
+          </Link>
+
+          <div className="flex items-center gap-4">
+            <Link
+              to="/courses"
+              className="hidden text-sm font-semibold text-text-muted transition hover:text-brand-primary sm:block"
+            >
+              Browse Courses
+            </Link>
+
+            <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-brand-light font-bold text-brand-primary">
+              {student.avatar ? (
+                <img
+                  src={student.avatar}
+                  alt="Student"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                (student.name || "U").charAt(0).toUpperCase()
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="rounded-lg border border-border px-3 py-2 text-sm font-semibold text-text-main transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+            >
+              Logout
+            </button>
+          </div>
         </div>
       </header>
 
-      <div className="flex min-h-[calc(100vh-72px)]">
+      <div className="mx-auto flex max-w-[1600px] flex-col lg:flex-row">
+        <aside className="hidden min-h-[calc(100vh-73px)] w-64 shrink-0 flex-col bg-brand-dark p-5 lg:flex">
+          <div className="mb-8 rounded-2xl bg-white/5 p-4">
+            <p className="text-xs font-semibold uppercase tracking-wider text-brand-mint">
+              Student Dashboard
+            </p>
 
-        <aside className="hidden md:block w-64 shrink-0 bg-[#151f2e] text-white p-5 md:p-6">
+            <h2 className="mt-2 text-lg font-bold text-white">
+              Welcome Back!
+            </h2>
 
-          <h3 className="font-bold text-gray-500 px-3 py-3 uppercase text-xs tracking-wider">
-            My Account
-          </h3>
+            <p className="mt-1 text-sm text-white/60">
+              {student.name}
+            </p>
+          </div>
 
-          <nav className="space-y-2">
-
-            {menu.map((item) => (
+          <nav className="flex-1 space-y-2">
+            {menuItems.map((item) => (
               <button
                 key={item.name}
                 type="button"
                 onClick={() => changeTab(item.name)}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition ${
+                aria-current={activeTab === item.name ? "page" : undefined}
+                className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition ${
                   activeTab === item.name
-                    ? "bg-purple-600 text-white font-semibold"
-                    : "text-gray-400 hover:bg-gray-800 hover:text-white"
+                    ? "bg-brand-mint text-brand-dark"
+                    : "text-white/75 hover:bg-white/10 hover:text-white"
                 }`}
               >
-                <i className={`fa-solid ${item.icon} w-5`} />
-                <span>{item.name}</span>
+                <FontAwesomeIcon icon={item.icon} className="w-5" />
+                {item.name}
               </button>
             ))}
-
           </nav>
 
-          <div className="border-t border-gray-700 mt-8 pt-5">
-            <Link
-              to="/"
-              className="flex items-center gap-3 px-4 py-3 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg"
-            >
-              <i className="fa-solid fa-house w-5" />
-              Back to Home
-            </Link>
-          </div>
-
+          <Link
+            to="/"
+            className="mt-8 flex items-center justify-center gap-2 rounded-xl border border-white/15 px-4 py-3 text-sm font-semibold text-white/80 transition hover:bg-white/10 hover:text-white"
+          >
+            <FontAwesomeIcon icon={faArrowLeft} />
+            Back to Home
+          </Link>
         </aside>
 
-        <main className="flex-1 min-w-0 p-4 sm:p-6 md:p-8">
-
-          <div className="max-w-7xl mx-auto">
-
-            <div className="mb-6">
-              <h1 className="text-3xl font-bold text-gray-900">
-                Student Profile
-              </h1>
-
-              <p className="text-gray-500 mt-2">
-                Manage your personal information and learning activity.
-              </p>
-            </div>
-
-            <div className="flex md:hidden gap-2 overflow-x-auto pb-4 mb-4">
-
-              {menu.map((item) => (
-                <button
-                  key={item.name}
-                  type="button"
-                  onClick={() => changeTab(item.name)}
-                  className={`flex shrink-0 items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium ${
-                    activeTab === item.name
-                      ? "bg-purple-600 text-white"
-                      : "bg-white border text-gray-600"
-                  }`}
-                >
-                  <i className={`fa-solid ${item.icon}`} />
-                  {item.name}
-                </button>
-              ))}
-
-            </div>
-
-            {message && (
-              <div className="bg-green-100 text-green-700 border border-green-200 p-4 rounded-lg mb-6">
-                <i className="fa-solid fa-circle-check mr-2" />
-                {message}
-              </div>
-            )}
-
-            <section className="bg-white rounded-2xl border border-gray-200 p-6 md:p-8 mb-7">
-
-              <div className="flex flex-col sm:flex-row items-center gap-6">
-
-                <div className="relative">
-
-                  {student.avatar ? (
-                    <img
-                      src={student.avatar}
-                      alt="Student"
-                      className="w-28 h-28 rounded-full object-cover border-4 border-purple-100"
-                    />
-                  ) : (
-                    <div className="w-28 h-28 rounded-full bg-purple-600 text-white text-4xl font-bold flex items-center justify-center">
-                      {student.name.charAt(0).toUpperCase()}
-                    </div>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => fileRef.current?.click()}
-                    className="absolute bottom-0 right-0 bg-purple-600 text-white w-9 h-9 rounded-full border-2 border-white hover:bg-purple-700"
-                    title="Change profile photo"
-                  >
-                    <i className="fa-solid fa-camera" />
-                  </button>
-
-                  <input
-                    ref={fileRef}
-                    type="file"
-                    accept="image/*"
-                    hidden
-                    onChange={uploadImage}
-                  />
-
-                </div>
-
-                <div className="text-center sm:text-left flex-1">
-
-                  <h2 className="text-2xl font-bold text-gray-900">
-                    {student.name}
-                  </h2>
-
-                  <p className="text-gray-500 mt-1">
-                    {student.email}
-                  </p>
-
-                  <span className="inline-block bg-purple-100 text-purple-700 text-sm px-4 py-1 rounded-full mt-3">
-                    <i className="fa-solid fa-user-graduate mr-2" />
-                    Student
-                  </span>
-
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    changeTab("Profile");
-                    setEditing((previous) => !previous);
-                  }}
-                  className="bg-purple-600 text-white px-5 py-3 rounded-lg hover:bg-purple-700 transition"
-                >
-                  <i className="fa-solid fa-pen mr-2" />
-                  {editing ? "Cancel Edit" : "Edit Profile"}
-                </button>
-
-              </div>
-            </section>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-7">
-
-              {[
-                {
-                  title: "Enrolled Courses",
-                  value: courses.length,
-                  icon: "fa-book-open",
-                  color: "blue",
-                },
-                {
-                  title: "Completed Courses",
-                  value: completed,
-                  icon: "fa-circle-check",
-                  color: "green",
-                },
-                {
-                  title: "Average Progress",
-                  value: `${averageProgress}%`,
-                  icon: "fa-chart-line",
-                  color: "purple",
-                },
-              ].map((item) => (
-                <div
-                  key={item.title}
-                  className="bg-white border border-gray-200 rounded-xl p-6 flex items-center gap-4"
-                >
-
-                  <div
-                    className={`w-14 h-14 rounded-xl flex items-center justify-center text-xl ${
-                      item.color === "blue"
-                        ? "bg-blue-100 text-blue-600"
-                        : item.color === "green"
-                        ? "bg-green-100 text-green-600"
-                        : "bg-purple-100 text-purple-600"
-                    }`}
-                  >
-                    <i className={`fa-solid ${item.icon}`} />
-                  </div>
-
-                  <div>
-                    <h3 className="text-2xl font-bold text-gray-900">
-                      {item.value}
-                    </h3>
-
-                    <p className="text-gray-500 text-sm">
-                      {item.title}
-                    </p>
-                  </div>
-
-                </div>
-              ))}
-
-            </div>
-
-            <section className="bg-white border border-gray-200 rounded-xl p-5 md:p-8">
-
-              {activeTab === "Profile" && (
-                <>
-                  <div className="mb-6">
-                    <h2 className="text-xl font-bold text-gray-900">
-                      Personal Information
-                    </h2>
-
-                    <p className="text-gray-500 text-sm mt-1">
-                      Update your personal details.
-                    </p>
-                  </div>
-
-                  <form onSubmit={saveProfile}>
-
-                    <div className="grid md:grid-cols-2 gap-5">
-
-                      {[
-                        { label: "Full Name", name: "name" },
-                        {
-                          label: "Email Address",
-                          name: "email",
-                          type: "email",
-                        },
-                        { label: "Phone Number", name: "phone" },
-                        { label: "Location", name: "location" },
-                      ].map((field) => (
-                        <div key={field.name}>
-
-                          <label className="block text-sm font-semibold text-gray-700 mb-2">
-                            {field.label}
-                          </label>
-
-                          <input
-                            name={field.name}
-                            type={field.type || "text"}
-                            value={student[field.name]}
-                            onChange={updateStudent}
-                            readOnly={!editing || field.name === "email"}
-                            className={`w-full border border-gray-200 rounded-lg p-3 outline-none focus:ring-2 focus:ring-purple-500 ${
-                              !editing || field.name === "email"
-                                ? "bg-gray-50"
-                                : "bg-white"
-                            }`}
-                          />
-
-                        </div>
-                      ))}
-
-                      <div className="md:col-span-2">
-
-                        <label className="block text-sm font-semibold text-gray-700 mb-2">
-                          About Me
-                        </label>
-
-                        <textarea
-                          name="bio"
-                          rows="4"
-                          value={student.bio}
-                          onChange={updateStudent}
-                          readOnly={!editing}
-                          className={`w-full border border-gray-200 rounded-lg p-3 outline-none focus:ring-2 focus:ring-purple-500 ${
-                            !editing ? "bg-gray-50" : "bg-white"
-                          }`}
-                        />
-
-                      </div>
-
-                    </div>
-
-                    {editing && (
-                      <div className="flex justify-end mt-6">
-
-                        <button
-                          type="submit"
-                          className="bg-purple-600 text-white px-7 py-3 rounded-lg hover:bg-purple-700"
-                        >
-                          <i className="fa-solid fa-floppy-disk mr-2" />
-                          Save Changes
-                        </button>
-
-                      </div>
-                    )}
-
-                  </form>
-                </>
-              )}
-
-              {activeTab === "My Courses" && (
-                <>
-                  <div className="mb-6">
-                    <h2 className="text-xl font-bold text-gray-900">
-                      My Learning
-                    </h2>
-
-                    <p className="text-gray-500 text-sm mt-1">
-                      Continue learning and track your course progress.
-                    </p>
-                  </div>
-
-                  {courses.length > 0 ? (
-                    <div className="space-y-5">
-
-                      {courses.map((course) => (
-                        <div
-                          key={course.id}
-                          className="border border-gray-200 rounded-xl p-4 flex flex-col sm:flex-row gap-5 hover:shadow-md transition"
-                        >
-
-                          <img
-                            src={course.image}
-                            alt={course.title}
-                            className="w-full sm:w-40 h-40 sm:h-28 object-cover rounded-lg"
-                          />
-
-                          <div className="flex-1">
-
-                            <span className="text-purple-600 text-xs font-semibold">
-                              {course.category}
-                            </span>
-
-                            <h3 className="font-bold text-lg mt-1 text-gray-900">
-                              {course.title}
-                            </h3>
-
-                            <p className="text-gray-500 text-sm mt-1">
-                              Instructor: {course.instructor}
-                            </p>
-
-                            <div className="bg-gray-200 h-2 rounded-full mt-4 overflow-hidden">
-                              <div
-                                className="bg-purple-600 h-full rounded-full"
-                                style={{
-                                  width: `${course.progress}%`,
-                                }}
-                              />
-                            </div>
-
-                            <p className="text-xs text-gray-500 mt-2">
-                              {course.progress}% Completed
-                            </p>
-
-                            <Link
-                              to={`/learn/${course.id}`}
-                              className="inline-block mt-3 text-purple-600 font-semibold hover:underline"
-                            >
-                              Continue Learning →
-                            </Link>
-
-                          </div>
-
-                        </div>
-                      ))}
-
-                    </div>
-                  ) : (
-                    <p className="text-gray-500">
-                      You have not enrolled in any courses yet.
-                    </p>
-                  )}
-                </>
-              )}
-
-              {activeTab === "Certificates" && (
-                <>
-                  <div className="mb-6">
-                    <h2 className="text-xl font-bold text-gray-900">
-                      My Certificates
-                    </h2>
-
-                    <p className="text-gray-500 text-sm mt-1">
-                      Your completed course certificates.
-                    </p>
-                  </div>
-
-                  {earnedCertificates.length > 0 ? (
-                    earnedCertificates.map((course) => (
-                      <div
-                        key={course.id}
-                        className="border border-gray-200 rounded-xl p-5 mb-4 flex flex-wrap justify-between items-center gap-3"
-                      >
-
-                        <div className="flex items-center gap-4">
-
-                          <i className="fa-solid fa-certificate text-4xl text-yellow-500" />
-
-                          <div>
-                            <h3 className="font-bold text-gray-900">
-                              {course.title}
-                            </h3>
-
-                            <p className="text-sm text-gray-500">
-                              Course Completed
-                            </p>
-                          </div>
-
-                        </div>
-
-                        <span className="bg-green-100 text-green-700 px-3 py-2 rounded-lg text-sm">
-                          <i className="fa-solid fa-circle-check mr-1" />
-                          Completed
-                        </span>
-
-                      </div>
-                    ))
-                  ) : (
-                    <p className="text-gray-500">
-                      Complete a course to earn your first certificate.
-                    </p>
-                  )}
-                </>
-              )}
-
-              {activeTab === "Settings" && (
-                <>
-                  <div className="mb-6">
-                    <h2 className="text-xl font-bold text-gray-900">
-                      Account Settings
-                    </h2>
-
-                    <p className="text-gray-500 text-sm mt-1">
-                      Manage your account information.
-                    </p>
-                  </div>
-
-                  <div className="border border-gray-200 rounded-xl p-5 mb-5">
-
-                    <h3 className="font-semibold text-gray-900">
-                      Email Address
-                    </h3>
-
-                    <p className="text-gray-500 text-sm mt-2">
-                      {student.email}
-                    </p>
-
-                    <p className="text-xs text-gray-400 mt-2">
-                      Contact support to change your registered email.
-                    </p>
-
-                  </div>
-
-                  <div className="border border-gray-200 rounded-xl p-5">
-
-                    <h3 className="font-semibold mb-3 text-gray-900">
-                      Account Role
-                    </h3>
-
-                    <span className="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-sm">
-                      Student
-                    </span>
-
-                  </div>
-
-                  <Link
-                    to="/login"
-                    className="inline-block mt-6 bg-red-50 text-red-600 px-5 py-3 rounded-lg hover:bg-red-100"
-                  >
-                    <i className="fa-solid fa-right-from-bracket mr-2" />
-                    Logout
-                  </Link>
-
-                </>
-              )}
-
-            </section>
-
+        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-10">
+          <div className="mb-7">
+            <p className="text-sm font-semibold tracking-wide text-brand-hover">
+              LEARNHUB / STUDENT
+            </p>
+
+            <h1 className="mt-2 text-3xl font-bold text-brand-dark">
+              Student Dashboard
+            </h1>
+
+            <p className="mt-2 text-sm text-text-muted">
+              Manage your learning journey from one place.
+            </p>
           </div>
-        </main>
 
+          <div className="mb-7 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="theme-card p-5">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-medium text-text-muted">
+                  Enrolled Courses
+                </p>
+
+                <FontAwesomeIcon
+                  icon={faBookOpen}
+                  className="text-xl text-brand-primary"
+                />
+              </div>
+
+              <h3 className="mt-3 text-3xl font-bold text-brand-dark">
+                {courses.length}
+              </h3>
+            </div>
+
+            <div className="theme-card p-5">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-medium text-text-muted">
+                  Completed Courses
+                </p>
+
+                <FontAwesomeIcon
+                  icon={faAward}
+                  className="text-xl text-brand-primary"
+                />
+              </div>
+
+              <h3 className="mt-3 text-3xl font-bold text-brand-dark">
+                {completedCourses.length}
+              </h3>
+            </div>
+
+            <div className="theme-card p-5">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-medium text-text-muted">
+                  Average Progress
+                </p>
+
+                <FontAwesomeIcon
+                  icon={faChartLine}
+                  className="text-xl text-brand-primary"
+                />
+              </div>
+
+              <h3 className="mt-3 text-3xl font-bold text-brand-dark">
+                {averageProgress}%
+              </h3>
+            </div>
+          </div>
+
+          <div className="mb-6 flex gap-2 overflow-x-auto pb-2 lg:hidden">
+            {menuItems.map((item) => (
+              <button
+                key={item.name}
+                type="button"
+                onClick={() => changeTab(item.name)}
+                className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${
+                  activeTab === item.name
+                    ? "bg-brand-dark text-white"
+                    : "border border-border bg-white text-text-muted"
+                }`}
+              >
+                <FontAwesomeIcon icon={item.icon} />
+                {item.name}
+              </button>
+            ))}
+          </div>
+
+          {message && (
+            <div
+              role="status"
+              className={`mb-6 flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium ${
+                messageType === "error"
+                  ? "border-red-200 bg-red-50 text-red-700"
+                  : messageType === "info"
+                    ? "border-blue-200 bg-blue-50 text-blue-700"
+                    : "border-green-200 bg-green-50 text-green-700"
+              }`}
+            >
+              <span>{message}</span>
+
+              <button
+                type="button"
+                onClick={() => setMessage("")}
+                className="ml-3"
+                aria-label="Close notification"
+              >
+                <FontAwesomeIcon icon={faXmark} />
+              </button>
+            </div>
+          )}
+
+          {renderContent()}
+        </main>
       </div>
     </div>
   );

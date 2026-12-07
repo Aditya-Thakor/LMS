@@ -7,16 +7,18 @@ import Stats from "./Stats";
 import WhyChooseUs from "./WhyChoseUs";
 import CourseCard from "./CourseCard";
 import CourseDetails from "./CourseDetails";
-import input from "./Input";
+import Input from "./Input";
+import Layout from "./Layout";
 export {
-     Navbar,
-     Footer,
-     Categories,
-     CourseSection,
-     Hero,
-     Stats,
-     WhyChooseUs,
-     CourseCard,
-     CourseDetails,
-     input
-    };
+  Navbar,
+  Footer,
+  Categories,
+  CourseSection,
+  Hero,
+  Stats,
+  WhyChooseUs,
+  CourseCard,
+  CourseDetails,
+  Input,
+  Layout,
+};

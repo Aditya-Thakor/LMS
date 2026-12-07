@@ -1,4 +1,7 @@
- 
+
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import Input from "../../components/Input";
 
 const fields = [
@@ -15,27 +18,59 @@ const fields = [
     type: "password",
     placeholder: "Enter your password",
     autoComplete: "current-password",
+    minLength: 6,
   },
 ];
 
 export default function Login() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const [error, setError] = useState("");
+
   const handleLogin = (e) => {
     e.preventDefault();
-    const data = Object.fromEntries(new FormData(e.currentTarget));
-    console.log("Login:", data);
-    alert("Login form submitted!");
+    setError("");
+
+    const data = Object.fromEntries(
+      new FormData(e.currentTarget)
+    );
+
+    const email = data.email.trim().toLowerCase();
+    const password = data.password;
+
+    if (!email || !password) {
+      setError("Please enter your email and password.");
+      return;
+    }
+
+    const userData = {
+      name: email.split("@")[0],
+      email,
+      role: "student",
+    };
+
+    login(userData);
+    navigate("/student", { replace: true });
   };
 
   return (
-    <Input
-      title="Sign in to LMS"
-      subtitle="Welcome back! Please sign in to continue."
-      fields={fields}
-      buttonText="Continue"
-      footerText="Don't have an account?"
-      linkText="Sign up"
-      linkTo="/register"
-      onSubmit={handleLogin}
-    />
+    <div>
+      {error && (
+        <p className="mb-4 text-center text-sm text-red-600">
+          {error}
+        </p>
+      )}
+
+      <Input
+        title="Sign in to LearnHub"
+        subtitle="Welcome back! Please sign in to continue."
+        fields={fields}
+        buttonText="Continue"
+        footerText="Don't have an account?"
+        linkText="Sign up"
+        linkTo="/register"
+        onSubmit={handleLogin}
+      />
+    </div>
   );
 }

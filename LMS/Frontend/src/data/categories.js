@@ -1,23 +1,23 @@
 
 export const categories = [
   {
-    name: "Development",
+    name: "Web Development",
     icon: "fa-solid fa-code",
-    count: "120+ Courses"
+    count: "2 Courses",
+  },
+  {
+    name: "Programming",
+    icon: "fa-solid fa-laptop-code",
+    count: "2 Courses",
   },
   {
     name: "Design",
     icon: "fa-solid fa-palette",
-    count: "80+ Courses"
+    count: "1 Course",
   },
   {
-    name: "Business",
-    icon: "fa-solid fa-briefcase",
-    count: "60+ Courses"
+    name: "Marketing",
+    icon: "fa-solid fa-bullhorn",
+    count: "1 Course",
   },
-  {
-    name: "AI & ML",
-    icon: "fa-solid fa-brain",
-    count: "45+ Courses"
-  }
 ];

@@ -2,6 +2,8 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "../context/AuthContext";
 
+import Layout from "../components/Layout";
+
 import Home from "../pages/Home";
 import Courses from "../pages/Courses";
 import Login from "../pages/Auth/Login";
@@ -18,16 +20,17 @@ export default function AppRoutes() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/courses" element={<Courses />} />
-          <Route path="/course/:id" element={<CourseDetails />} />
+          <Route element={<Layout />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/courses" element={<Courses />} />
+            <Route path="/course/:id" element={<CourseDetails />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+          </Route>
 
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-
+          {/* Dashboard Routes */}
           <Route path="/admin" element={<Admin />} />
           <Route path="/subadmin" element={<SubAdminD />} />
-
           <Route path="/student" element={<StudentP />} />
         </Routes>
       </AuthProvider>
