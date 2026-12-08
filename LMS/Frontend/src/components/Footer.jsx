@@ -63,7 +63,7 @@ export default function Footer() {
 
       <div className="pointer-events-none absolute -bottom-40 -left-40 h-80 w-80 rounded-full bg-[#65BFA8]/10 blur-[100px]" />
 
-      <div className="relative mx-auto max-w-[1620px] px-6 pb-8 pt-14">
+      <div className="relative mx-auto max-w-[1620px] px-6 pb-6 pt-6">
 
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-6">
 
@@ -71,17 +71,17 @@ export default function Footer() {
 
             <Link
               to="/"
-              aria-label="LearnHub home"
+              aria-label="TUPIQ home"
               className="inline-flex items-center"
             >
               <img
                 src={courseImages.logo}
-                alt="LearnHub Logo"
-                className="h-14 w-auto max-w-[200px] object-contain transition-transform duration-300 hover:scale-105"
+                alt="TUPIQ Logo"
+                className="h-15 w-auto max-w-[200px] object-contain transition-transform duration-300 hover:scale-105"
               />
             </Link>
 
-            <p className="mt-5 max-w-[430px] text-sm leading-7 text-[#647A72]">
+            <p className="mt-3 max-w-[430px] text-sm leading-7 text-[#647A72]">
               A learning platform where students discover great courses
               and instructors share their expertise.
             </p>
@@ -133,7 +133,7 @@ export default function Footer() {
           <p className="text-sm text-[#647A72]">
             &copy; {new Date().getFullYear()}{" "}
             <span className="font-semibold text-[#287D68]">
-              LearnHub
+              TUPIQ
             </span>
             . All rights reserved.
           </p>

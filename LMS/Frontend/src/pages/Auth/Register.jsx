@@ -91,7 +91,7 @@ export default function Register() {
       )}
 
       <Input
-        title="Create your LearnHub account"
+        title="Create your TUPIQ account"
         subtitle="Welcome! Fill in your details to get started."
         fields={fields}
         buttonText="Create Account"

@@ -1,4 +1,3 @@
-
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -681,7 +680,7 @@ export default function Admin() {
             <>
               <SectionHeading
                 title="Platform Dashboard"
-                subtitle="Overview of LearnHub activity"
+                subtitle="Overview of TUPIQ activity"
               />
 
               <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">

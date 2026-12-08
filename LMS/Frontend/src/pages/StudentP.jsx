@@ -632,7 +632,7 @@ export default function StudentP() {
         </h2>
 
         <p className="mt-2 text-sm text-text-muted">
-          Manage your LearnHub account information.
+          Manage your TUPIQ account information.
         </p>
       </div>
 
@@ -815,7 +815,7 @@ export default function StudentP() {
         <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-10">
           <div className="mb-7">
             <p className="text-sm font-semibold tracking-wide text-brand-hover">
-              LEARNHUB / STUDENT
+              TUPIQ / STUDENT
             </p>
 
             <h1 className="mt-2 text-3xl font-bold text-brand-dark">

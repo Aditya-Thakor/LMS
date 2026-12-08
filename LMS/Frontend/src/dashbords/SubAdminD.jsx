@@ -344,7 +344,7 @@ export default function SubAdminD() {
           </h2>
 
           <p className="mt-2 text-sm text-text-muted">
-            Share your knowledge with LearnHub students.
+            Share your knowledge with TUPIQ students.
           </p>
         </div>
 
