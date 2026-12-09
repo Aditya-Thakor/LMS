@@ -47,7 +47,7 @@ export default function Register() {
   const navigate = useNavigate();
   const [error, setError] = useState("");
 
-  const handleRegister = (e) => {
+  const handleRegister = async(e) => {
     e.preventDefault();
     setError("");
 
@@ -70,16 +70,36 @@ export default function Register() {
       return;
     }
 
+    // const userData = {
+    //   name: `${firstName} ${lastName}`,
+    //   firstName,
+    //   lastName,
+    //   email,
+    //   role: "student",
+    // };
     const userData = {
-      name: `${firstName} ${lastName}`,
-      firstName,
-      lastName,
+      username: `${firstName}_${lastName}`,
       email,
-      role: "student",
+      password,
     };
 
-    login(userData);
-    navigate("/student", { replace: true });
+
+    try {
+      await fetch("http://localhost:5000/create/user",{
+        method:"POST",
+        headers:{'content-type':'application/json'},
+        body:JSON.stringify(userData)
+      }).then(res=>res.json()).then(data=>{
+        console.log(data);
+      })
+    } catch (error) {
+      console.log(error);      
+    }
+    
+
+
+    // login(userData);
+    // navigate("/student", { replace: true });
   };
 
   return (
