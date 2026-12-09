@@ -9,7 +9,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 connectDb();
-
+const PORT = 5000;
 
 app.post('/create/user', async(req,res)=>{
 
@@ -31,7 +31,6 @@ app.post('/create/user', async(req,res)=>{
             error
         });
         console.log(error);
-        
     }
 
 })
