@@ -1,14 +1,31 @@
-const express = require('express');
-const cors = require('cors');
+const express = require("express");
+const cors = require("cors");
+const dotenv = require("dotenv");
 
+dotenv.config();
 
+const connectDB = require("./config/db");
+const User = require("./models/user"); 
 const app = express();
 
-const PORT = 5200;
-
 app.use(cors());
+app.use(express.json());
 
+connectDB();
+app.post("/create/user", async (req, res) => {
+    try {
+        const { username, email, password } = req.body;
 
-app.listen(PORT,()=>{
-    console.log(`server started on port ${PORT}`);
+        const user = new User({ username, email, password });
+        await user.save();
+        res.json({ message: "User created successfully", user });
+      
+    } catch (error) {
+        res.json({ error: error.message });
+    }
+});
+const PORT = process.env.PORT || 5200;
+
+app.listen(PORT, () => {
+    console.log(`Server started on port ${PORT}`);
 });

@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import CourseCard from "@/components/CourseCard";
@@ -23,7 +22,6 @@ export default function Courses() {
     searchParams.get("category") || "All"
   );
 
-  // Sync filters when URL changes (back/forward navigation)
   useEffect(() => {
     setSearch(searchParams.get("search") || "");
 
@@ -34,7 +32,6 @@ export default function Courses() {
     );
   }, [searchParams]);
 
-  // Update URL with current filters
   const updateFilters = (newSearch, newCategory) => {
     const params = {};
 
@@ -49,7 +46,6 @@ export default function Courses() {
     setSearchParams(params);
   };
 
-  // Search and category filtering
   const filteredCourses = courses.filter((course) => {
   const searchTerm = search.toLowerCase().trim();
 
@@ -80,7 +76,6 @@ export default function Courses() {
     <main className="min-h-screen bg-[#F5F7F2] px-6 py-12">
       <div className="mx-auto max-w-7xl">
 
-        {/* Page Heading */}
         <div className="mb-10">
           <p className="mb-2 text-sm font-bold tracking-wider text-[#247D68]">
             EXPLORE OUR COURSES
@@ -96,7 +91,6 @@ export default function Courses() {
           </p>
         </div>
 
-        {/* Search Form */}
         <form
           role="search"
           onSubmit={(e) => {
