@@ -1,4 +1,3 @@
-import { courseImages } from "../assets";
 import { Link } from "react-router-dom";
 
 export default function Input({
@@ -23,18 +22,7 @@ export default function Input({
       <div className="mx-auto grid w-full max-w-[1500px] items-center gap-14 lg:grid-cols-2 lg:px-10">
 
         <section className="hidden lg:block">
-        <Link
-          to="/"
-          aria-label="LearnHub home"
-          className="flex shrink-0 items-center"
-        >
-          <img
-            src={courseImages.logo}
-            alt="LearnHub Logo"
-            className="h-15 w-auto max-w-[180px] object-contain transition-transform duration-300 hover:scale-105"
-          />
-        </Link>
-
+  
           <p className="mb-4 text-4xl font-bold leading-tight text-[#102A2A]">
             Learn Skills.
             <br />
@@ -94,7 +82,7 @@ export default function Input({
             </span>
 
             <span className="text-2xl font-bold text-[#102A2A]">
-              Learn<span className="text-[#45A98F]">Hub</span>
+              TUP<span className="text-[#45A98F]">IQ</span>
             </span>
           </Link>
 

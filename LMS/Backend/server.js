@@ -6,8 +6,6 @@ const User = require('./models/user.model');
 env.config();
 const app = express();
 
-const PORT = 5200;
-
 app.use(cors());
 app.use(express.json());
 connectDb();
@@ -38,6 +36,6 @@ app.post('/create/user', async(req,res)=>{
 
 })
 
-app.listen(PORT,()=>{
-    console.log(`server started on port ${PORT}`);
+app.listen(PORT, () => {
+    console.log(`Server started on port ${PORT}`);
 });

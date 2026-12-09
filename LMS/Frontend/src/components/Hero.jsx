@@ -14,11 +14,6 @@ function Hero() {
 
         <div>
 
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#65BFA8]/40 bg-[#DDF3E9] px-4 py-2 text-sm font-semibold text-[#287D68]">
-            <i className="fa-solid fa-graduation-cap"></i>
-            Welcome to LearnHub
-          </span>
-
           <h1 className="mt-6 text-4xl font-extrabold leading-tight tracking-tight text-[#18332E] sm:text-5xl lg:text-6xl">
             Learn Skills.
             <span className="block text-[#45A98F]">
@@ -88,23 +83,7 @@ function Hero() {
             className="relative h-80 w-full rounded-3xl border border-[#DCE7E1] object-cover shadow-2xl shadow-[#18332E]/10 sm:h-96"
           />
 
-          <div className="absolute -bottom-5 -left-3 rounded-2xl border border-[#DCE7E1] bg-white p-4 shadow-xl sm:-left-6">
-            <div className="flex items-center gap-3">
-              <span className="grid h-11 w-11 place-items-center rounded-xl bg-[#DDF3E9] text-xl text-[#287D68]">
-                <i className="fa-solid fa-book-open"></i>
-              </span>
-
-              <div>
-                <p className="text-sm font-bold text-[#18332E]">
-                  Start Learning
-                </p>
-                <p className="text-xs text-[#647A72]">
-                  Build new skills today
-                </p>
-              </div>
-            </div>
-          </div>
-
+          
         </div>
 
       </div>
