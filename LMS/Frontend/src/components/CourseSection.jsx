@@ -6,31 +6,31 @@ export default function CourseSection() {
   return (
     <section
       id="courses"
-      className="bg-[#F5F7F2] py-16 sm:py-20"
+      className="bg-white py-16 sm:py-20"
     >
       <div className="mx-auto max-w-7xl px-6">
 
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="mb-2 text-sm font-bold uppercase tracking-[.2em] text-[#45A98F]">
+            <p className="mb-2 text-sm font-bold uppercase tracking-[.2em] text-primary">
               Learn Something New
             </p>
 
-            <h2 className="text-3xl font-bold text-[#102A2A] sm:text-4xl">
+            <h2 className="text-3xl font-bold text-black sm:text-4xl">
               Popular Courses
             </h2>
 
-            <p className="mt-2 text-[#647A72]">
+            <p className="mt-2 text-gray-600">
               Learn from experienced instructors and grow your skills.
             </p>
           </div>
 
           <Link
             to="/courses"
-            className="group inline-flex items-center gap-2 font-semibold text-[#247D68] transition hover:text-[#102A2A]"
+            className="group inline-flex items-center gap-2 font-semibold text-primary transition hover:text-black"
           >
             View All Courses
-            <i className="fa-solid fa-arrow-right transition-transform duration-300 group-hover:translate-x-1"></i>
+            <i className="fa-solid fa-arrow-right transition-transform group-hover:translate-x-1"></i>
           </Link>
         </div>
 

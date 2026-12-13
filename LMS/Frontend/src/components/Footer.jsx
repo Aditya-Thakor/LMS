@@ -59,9 +59,7 @@ const socials = [
 
 export default function Footer() {
   return (
-    <footer className="relative overflow-hidden border-t border-[#DCE7E1] bg-white font-['Plus_Jakarta_Sans',system-ui,sans-serif] text-[#18332E]">
-
-      <div className="pointer-events-none absolute -bottom-40 -left-40 h-80 w-80 rounded-full bg-[#65BFA8]/10 blur-[100px]" />
+    <footer className="relative overflow-hidden border-t border-gray-200 bg-white text-black">
 
       <div className="relative mx-auto max-w-[1620px] px-6 pb-6 pt-6">
 
@@ -77,11 +75,11 @@ export default function Footer() {
               <img
                 src={courseImages.logo}
                 alt="TUPIQ Logo"
-                className="h-15 w-auto max-w-[200px] object-contain transition-transform duration-300 hover:scale-105"
+                className="h-15 w-auto max-w-[200px] object-contain mix-blend-multiply transition-transform"
               />
             </Link>
 
-            <p className="mt-3 max-w-[430px] text-sm leading-7 text-[#647A72]">
+            <p className="mt-3 max-w-[430px] text-sm leading-7 text-gray-600">
               A learning platform where students discover great courses
               and instructors share their expertise.
             </p>
@@ -94,7 +92,7 @@ export default function Footer() {
                     aria-label={social.label}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="grid h-11 w-11 place-items-center rounded-full border border-[#DCE7E1] bg-[#F5F7F2] text-[#18332E] transition-all duration-300 hover:-translate-y-1 hover:border-[#65BFA8] hover:bg-[#65BFA8] hover:text-white"
+                    className="grid h-11 w-11 place-items-center rounded-full border border-gray-200 bg-white text-black transition-all hover:border-primary hover:bg-primary hover:text-white"
                   >
                     <i className={`fa-brands ${social.icon} text-lg`}></i>
                   </a>
@@ -106,7 +104,7 @@ export default function Footer() {
           {columns.map((column) => (
             <nav key={column.title} aria-label={column.title}>
 
-              <h3 className="text-base font-bold text-[#18332E]">
+              <h3 className="text-base font-bold text-black">
                 {column.title}
               </h3>
 
@@ -115,7 +113,7 @@ export default function Footer() {
                   <li key={link.label}>
                     <Link
                       to={link.href}
-                      className="text-sm text-[#647A72] transition-colors duration-300 hover:text-[#45A98F]"
+                      className="text-sm text-gray-600 transition-colors hover:text-primary"
                     >
                       {link.label}
                     </Link>
@@ -128,17 +126,17 @@ export default function Footer() {
 
         </div>
 
-        <div className="mt-12 flex flex-col justify-between gap-4 border-t border-[#DCE7E1] pt-7 sm:flex-row sm:items-center">
+        <div className="mt-12 flex flex-col justify-between gap-4 border-t border-gray-200 pt-7 sm:flex-row sm:items-center">
 
-          <p className="text-sm text-[#647A72]">
+          <p className="text-sm text-gray-600">
             &copy; {new Date().getFullYear()}{" "}
-            <span className="font-semibold text-[#287D68]">
+            <span className="font-semibold text-primary">
               TUPIQ
             </span>
             . All rights reserved.
           </p>
 
-          <p className="text-sm font-medium text-[#647A72]">
+          <p className="text-sm font-medium text-gray-600">
             Learn Today. Lead Tomorrow.
           </p>
 
@@ -151,7 +149,7 @@ export default function Footer() {
         onClick={() =>
           window.scrollTo({ top: 0, behavior: "smooth" })
         }
-        className="fixed bottom-6 right-6 z-50 grid h-12 w-12 place-items-center rounded-full bg-[#65BFA8] text-[#102A2A] shadow-lg shadow-emerald-900/10 transition-all duration-300 hover:-translate-y-1 hover:bg-[#45A98F]"
+        className="fixed bottom-6 right-6 z-50 grid h-12 w-12 place-items-center rounded-full bg-primary text-white transition-all hover:bg-primary-dark"
       >
         <i className="fa-solid fa-chevron-up"></i>
       </button>

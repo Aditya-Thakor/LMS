@@ -1,4 +1,3 @@
-
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "../context/AuthContext";
 
@@ -28,9 +27,8 @@ export default function AppRoutes() {
             <Route path="/register" element={<Register />} />
           </Route>
 
-          {/* Dashboard Routes */}
           <Route path="/admin" element={<Admin />} />
-          <Route path="/subadmin" element={<SubAdminD />} />
+          <Route path="/instructor" element={<SubAdminD />} />
           <Route path="/student" element={<StudentP />} />
         </Routes>
       </AuthProvider>

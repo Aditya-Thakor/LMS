@@ -1,7 +1,7 @@
+import { Alert, DNavbar, DSidebar, EmptyState, Button, Heading, StatCard, StatusBadge  } from "@/components/dashboard/dInput";
 import { useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import {  useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { courseImages } from "@/assets";
 import { iCourses } from "@/data/iCourses";
 
 const initialUsers = [
@@ -38,249 +38,12 @@ const registrations = [
   { name: "Bob Johnson", email: "bob@lms.com", role: "Instructor", initial: "B" },
 ];
 
-function AdminNavbar({ search, setSearch, onSearch, user }) {
-  const adminName = user?.name || "Admin";
 
-  return (
-    <header className="sticky top-0 z-20 flex min-h-[72px] flex-wrap items-center justify-between gap-4 border-b border-border bg-white px-5 py-3 shadow-sm md:px-8">
-      <Link
-        to="/"
-        aria-label="LearnHub home"
-        className="flex shrink-0 items-center"
-      >
-        <img
-          src={courseImages.logo}
-          alt="LearnHub Logo"
-          className="h-15 w-auto max-w-[180px] object-contain transition-transform duration-300 hover:scale-105"
-        />
-      </Link>
 
-      <form
-        onSubmit={onSearch}
-        className="order-3 flex w-full max-w-md items-center rounded-xl border border-border bg-page px-3 md:order-none"
-      >
-        <i className="fa-solid fa-magnifying-glass text-text-muted" />
 
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search dashboard..."
-          className="w-full bg-transparent px-3 py-2.5 text-sm outline-none"
-        />
 
-        <button
-          type="submit"
-          className="text-sm font-semibold text-brand-primary"
-        >
-          Search
-        </button>
-      </form>
 
-      <div className="flex items-center gap-3 md:gap-5">
-        <Link
-          to="/courses"
-          className="hidden text-sm font-medium text-text-main hover:text-brand-hover sm:block"
-        >
-          Courses
-        </Link>
 
-        <span className="hidden text-sm text-text-muted md:block">
-          Admin Panel
-        </span>
-
-        <div className="flex items-center gap-2">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-primary font-semibold text-white">
-            {adminName.charAt(0).toUpperCase()}
-          </span>
-
-          <span className="hidden max-w-[120px] truncate text-sm font-semibold text-text-main sm:block">
-            {adminName}
-          </span>
-        </div>
-      </div>
-    </header>
-  );
-}
-
-function AdminSidebar({
-  activeTab,
-  setActiveTab,
-  sidebarOpen,
-  setSidebarOpen,
-  onLogout,
-}) {
-  return (
-    <>
-      {sidebarOpen && (
-        <button
-          type="button"
-          aria-label="Close sidebar overlay"
-          onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 z-30 bg-black/50 md:hidden"
-        />
-      )}
-
-      <aside
-        className={`fixed left-0 top-0 z-40 flex h-screen w-[270px] shrink-0 flex-col bg-brand-dark p-6 text-white transition-transform duration-300 md:sticky md:top-[72px] md:h-[calc(100vh-72px)] md:w-[250px] ${
-          sidebarOpen
-            ? "translate-x-0"
-            : "-translate-x-full md:translate-x-0"
-        }`}
-      >
-        <div className="mb-10 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="rounded-xl bg-brand-mint p-3 text-brand-dark">
-              <i className="fa-solid fa-shield-halved text-xl" />
-            </div>
-
-            <h2 className="text-2xl font-bold">Admin</h2>
-          </div>
-
-          <button
-            type="button"
-            className="text-xl md:hidden"
-            onClick={() => setSidebarOpen(false)}
-            aria-label="Close sidebar"
-          >
-            <i className="fa-solid fa-xmark" />
-          </button>
-        </div>
-
-        <p className="mb-4 ml-2 text-xs font-bold tracking-widest text-gray-400">
-          MANAGEMENT
-        </p>
-
-        <nav className="flex-1 space-y-2">
-          {menuItems.map((item) => (
-            <button
-              key={item.name}
-              type="button"
-              onClick={() => {
-                setActiveTab(item.name);
-                setSidebarOpen(false);
-              }}
-              className={`flex w-full items-center gap-4 rounded-xl px-4 py-3.5 text-left transition ${
-                activeTab === item.name
-                  ? "bg-brand-mint font-semibold text-brand-dark"
-                  : "text-gray-300 hover:bg-white/10 hover:text-white"
-              }`}
-            >
-              <i className={`${item.icon} w-5 text-center`} />
-              <span>{item.name}</span>
-            </button>
-          ))}
-        </nav>
-
-        <div className="mt-8 border-t border-white/10 pt-5">
-          <p className="mb-3 ml-2 text-xs font-bold tracking-widest text-gray-400">
-            ACCOUNT
-          </p>
-
-          <Link
-            to="/"
-            className="flex items-center gap-4 rounded-xl px-4 py-3 text-gray-300 transition hover:bg-white/10 hover:text-white"
-          >
-            <i className="fa-solid fa-house w-5" />
-            View Site
-          </Link>
-
-          <button
-            type="button"
-            onClick={onLogout}
-            className="flex w-full items-center gap-4 rounded-xl px-4 py-3 text-left text-red-300 transition hover:bg-white/10 hover:text-red-200"
-          >
-            <i className="fa-solid fa-right-from-bracket w-5" />
-            Logout
-          </button>
-        </div>
-      </aside>
-    </>
-  );
-}
-
-function StatCard({ item }) {
-  const colors = {
-    blue: "bg-blue-100 text-blue-600",
-    green: "bg-brand-light text-brand-primary",
-    orange: "bg-orange-100 text-orange-600",
-    purple: "bg-purple-100 text-purple-600",
-    yellow: "bg-amber-100 text-amber-600",
-    red: "bg-red-100 text-red-600",
-  };
-
-  return (
-    <div className="flex min-h-[115px] items-center gap-4 rounded-2xl border border-border bg-white p-5 transition hover:-translate-y-1 hover:shadow-md">
-      <div className={`rounded-xl p-4 ${colors[item.color]}`}>
-        <i className={`${item.icon} text-xl`} />
-      </div>
-
-      <div>
-        <h3 className="text-2xl font-bold text-text-main">
-          {item.value}
-        </h3>
-
-        <p className="text-sm text-text-muted">
-          {item.title}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-function SectionHeading({ title, subtitle }) {
-  return (
-    <div className="mb-7">
-      <h1 className="text-2xl font-bold text-text-main md:text-3xl">
-        {title}
-      </h1>
-
-      <p className="mt-1 text-sm text-text-muted">
-        {subtitle}
-      </p>
-    </div>
-  );
-}
-
-function EmptyState({ message }) {
-  return (
-    <div className="rounded-xl border border-dashed border-border p-8 text-center text-text-muted">
-      <i className="fa-solid fa-folder-open mb-3 text-3xl" />
-      <p>{message}</p>
-    </div>
-  );
-}
-
-function PrimaryButton({ children, onClick, type = "button" }) {
-  return (
-    <button
-      type={type}
-      onClick={onClick}
-      className="rounded-lg bg-brand-primary px-5 py-2.5 font-semibold text-white transition hover:bg-brand-dark"
-    >
-      {children}
-    </button>
-  );
-}
-
-function StatusBadge({ status }) {
-  const styles = {
-    Published: "bg-brand-light text-brand-primary",
-    Pending: "bg-amber-100 text-amber-700",
-    Rejected: "bg-red-100 text-red-700",
-    Draft: "bg-gray-100 text-gray-600",
-  };
-
-  return (
-    <span
-      className={`rounded-full px-3 py-1 text-xs font-semibold ${
-        styles[status] || styles.Draft
-      }`}
-    >
-      {status || "Draft"}
-    </span>
-  );
-}
 
 export default function Admin() {
   const { user, logout } = useAuth();
@@ -613,8 +376,8 @@ export default function Admin() {
   };
 
   return (
-    <div className="min-h-screen bg-page">
-      <AdminNavbar
+    <div className="min-h-screen bg-gray-50">
+      <DNavbar
         search={search}
         setSearch={setSearch}
         onSearch={handleSearch}
@@ -622,46 +385,31 @@ export default function Admin() {
       />
 
       <div className="flex min-h-[calc(100vh-72px)]">
-        <AdminSidebar
+        <DSidebar
+          title="Admin"
+          icon="fa-shield-halved"
+          items={menuItems}
           activeTab={activeTab}
-          setActiveTab={changeTab}
-          sidebarOpen={sidebarOpen}
-          setSidebarOpen={setSidebarOpen}
+          onSelect={setActiveTab}
+          open={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
           onLogout={handleLogout}
         />
 
         <main className="min-w-0 flex-1 p-5 md:p-7">
           <button
             type="button"
-            className="mb-5 rounded-lg bg-brand-dark px-4 py-2.5 text-white md:hidden"
+            className="mb-5 rounded-lg bg-black px-4 py-2.5 text-white md:hidden"
             onClick={() => setSidebarOpen(true)}
           >
             <i className="fa-solid fa-bars mr-2" />
             Menu
           </button>
 
-          {message && (
-            <div
-              role="status"
-              className="mb-5 flex items-center justify-between gap-3 rounded-lg border border-brand-mint bg-brand-light p-3 text-brand-dark"
-            >
-              <span className="flex items-center gap-2">
-                <i className="fa-solid fa-circle-check" />
-                {message}
-              </span>
-
-              <button
-                type="button"
-                onClick={() => setMessage("")}
-                aria-label="Close notification"
-              >
-                <i className="fa-solid fa-xmark" />
-              </button>
-            </div>
-          )}
+          <Alert message={message} onClose={() => setMessage("")} />
 
           {activeTab === "Dashboard" && showWelcome && (
-            <div className="mb-6 flex items-center justify-between rounded-xl border border-brand-mint bg-brand-light p-5 text-brand-dark">
+            <div className="mb-6 flex items-center justify-between rounded-xl border border-primary bg-primary/10 p-5 text-black">
               <p className="font-medium">
                 Welcome back, {adminName}!
               </p>
@@ -678,35 +426,40 @@ export default function Admin() {
 
           {activeTab === "Dashboard" && (
             <>
-              <SectionHeading
+              <Heading
                 title="Platform Dashboard"
                 subtitle="Overview of TUPIQ activity"
               />
 
               <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 {stats.map((item) => (
-                  <StatCard key={item.title} item={item} />
+                  <StatCard
+                    key={item.title}
+                    title={item.title}
+                    value={item.value}
+                    icon={<i className={item.icon} />}
+                  />
                 ))}
               </div>
 
               <div className="grid grid-cols-1 gap-7 xl:grid-cols-2">
-                <section className="rounded-2xl border border-border bg-white p-5">
+                <section className="rounded-2xl border border-gray-200 bg-white p-5">
                   <div className="mb-5 flex items-center justify-between gap-3">
-                    <h2 className="text-lg font-bold text-text-main">
+                    <h2 className="text-lg font-bold text-black">
                       Courses Pending Review
                     </h2>
 
                     <button
                       type="button"
                       onClick={() => changeTab("Courses")}
-                      className="text-sm font-semibold text-brand-primary hover:underline"
+                      className="text-sm font-semibold text-primary hover:underline"
                     >
                       View All
                     </button>
                   </div>
 
                   {pendingCourses.length === 0 ? (
-                    <div className="rounded-xl bg-brand-light p-5 text-brand-primary">
+                    <div className="rounded-xl bg-primary/10 p-5 text-primary">
                       <i className="fa-solid fa-circle-check mr-2" />
                       No courses pending review.
                     </div>
@@ -715,13 +468,13 @@ export default function Admin() {
                       {pendingCourses.map((course) => (
                         <div
                           key={course.id}
-                          className="rounded-xl border border-border p-4"
+                          className="rounded-xl border border-gray-200 p-4"
                         >
-                          <h3 className="font-semibold text-text-main">
+                          <h3 className="font-semibold text-black">
                             {course.title}
                           </h3>
 
-                          <p className="mt-1 text-sm text-text-muted">
+                          <p className="mt-1 text-sm text-gray-600">
                             {course.instructor || "Not assigned"}
                           </p>
 
@@ -731,7 +484,7 @@ export default function Admin() {
                               onClick={() =>
                                 updateCourseStatus(course.id, "Published")
                               }
-                              className="rounded-lg bg-brand-light px-3 py-2 text-sm font-semibold text-brand-primary"
+                              className="rounded-lg bg-primary/10 px-3 py-2 text-sm font-semibold text-primary"
                             >
                               Publish
                             </button>
@@ -752,16 +505,16 @@ export default function Admin() {
                   )}
                 </section>
 
-                <section className="rounded-2xl border border-border bg-white p-5">
+                <section className="rounded-2xl border border-gray-200 bg-white p-5">
                   <div className="mb-5 flex items-center justify-between">
-                    <h2 className="text-lg font-bold text-text-main">
+                    <h2 className="text-lg font-bold text-black">
                       Recent Registrations
                     </h2>
 
                     <button
                       type="button"
                       onClick={() => changeTab("Users")}
-                      className="text-sm font-semibold text-brand-primary hover:underline"
+                      className="text-sm font-semibold text-primary hover:underline"
                     >
                       View All
                     </button>
@@ -771,25 +524,25 @@ export default function Admin() {
                     {registrations.map((item) => (
                       <div
                         key={item.email}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-border p-3"
+                        className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 p-3"
                       >
                         <div className="flex min-w-0 items-center gap-3">
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-primary font-semibold text-white">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary font-semibold text-white">
                             {item.initial}
                           </div>
 
                           <div className="min-w-0">
-                            <h3 className="font-semibold text-text-main">
+                            <h3 className="font-semibold text-black">
                               {item.name}
                             </h3>
 
-                            <p className="truncate text-sm text-text-muted">
+                            <p className="truncate text-sm text-gray-600">
                               {item.email}
                             </p>
                           </div>
                         </div>
 
-                        <span className="rounded-lg bg-brand-light px-2 py-1 text-xs font-medium text-brand-primary">
+                        <span className="rounded-lg bg-primary/10 px-2 py-1 text-xs font-medium text-primary">
                           {item.role}
                         </span>
                       </div>
@@ -803,23 +556,23 @@ export default function Admin() {
           {activeTab === "Courses" && (
             <>
               <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
-                <SectionHeading
+                <Heading
                   title="Course Management"
                   subtitle="Manage, review and organize all courses"
                 />
 
-                <PrimaryButton onClick={openAddCourse}>
+                <Button onClick={openAddCourse}>
                   <i className="fa-solid fa-plus mr-2" />
                   Add Course
-                </PrimaryButton>
+                </Button>
               </div>
 
               {courseFormOpen && (
                 <form
                   onSubmit={saveCourse}
-                  className="mb-6 rounded-2xl border border-border bg-white p-5 shadow-sm"
+                  className="mb-6 rounded-2xl border border-gray-200 bg-white p-5"
                 >
-                  <h3 className="mb-4 text-lg font-bold text-text-main">
+                  <h3 className="mb-4 text-lg font-bold text-black">
                     {editingCourseId !== null
                       ? "Edit Course"
                       : "Add New Course"}
@@ -836,7 +589,7 @@ export default function Admin() {
                         }))
                       }
                       placeholder="Course title"
-                      className="rounded-lg border border-border p-3 outline-none focus:border-brand-mint"
+                      className="rounded-lg border border-gray-200 p-3 outline-none focus:border-primary"
                     />
 
                     <input
@@ -849,7 +602,7 @@ export default function Admin() {
                         }))
                       }
                       placeholder="Instructor name"
-                      className="rounded-lg border border-border p-3 outline-none focus:border-brand-mint"
+                      className="rounded-lg border border-gray-200 p-3 outline-none focus:border-primary"
                     />
 
                     <select
@@ -860,7 +613,7 @@ export default function Admin() {
                           category: e.target.value,
                         }))
                       }
-                      className="rounded-lg border border-border p-3 outline-none focus:border-brand-mint"
+                      className="rounded-lg border border-gray-200 p-3 outline-none focus:border-primary"
                     >
                       {categories.map((category) => (
                         <option key={category} value={category}>
@@ -881,19 +634,19 @@ export default function Admin() {
                         }))
                       }
                       placeholder="Course price"
-                      className="rounded-lg border border-border p-3 outline-none focus:border-brand-mint"
+                      className="rounded-lg border border-gray-200 p-3 outline-none focus:border-primary"
                     />
                   </div>
 
                   <div className="mt-5 flex flex-wrap gap-3">
-                    <PrimaryButton type="submit">
+                    <Button type="submit">
                       Save Course
-                    </PrimaryButton>
+                    </Button>
 
                     <button
                       type="button"
                       onClick={() => setCourseFormOpen(false)}
-                      className="rounded-lg border border-border px-5 py-2.5 font-semibold text-text-main hover:bg-page"
+                      className="rounded-lg border border-gray-200 px-5 py-2.5 font-semibold text-black hover:bg-gray-50"
                     >
                       Cancel
                     </button>
@@ -901,9 +654,9 @@ export default function Admin() {
                 </form>
               )}
 
-              <div className="overflow-x-auto rounded-2xl border border-border bg-white">
+              <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
                 <table className="w-full min-w-[750px] text-left">
-                  <thead className="bg-brand-light text-sm text-brand-dark">
+                  <thead className="bg-primary/10 text-sm text-black">
                     <tr>
                       <th className="p-4">Course</th>
                       <th className="p-4">Instructor</th>
@@ -918,21 +671,21 @@ export default function Admin() {
                     {filteredCourses.map((course) => (
                       <tr
                         key={course.id}
-                        className="border-t border-border"
+                        className="border-t border-gray-200"
                       >
-                        <td className="p-4 font-semibold text-text-main">
+                        <td className="p-4 font-semibold text-black">
                           {course.title}
                         </td>
 
-                        <td className="p-4 text-text-muted">
+                        <td className="p-4 text-gray-600">
                           {course.instructor || "Not assigned"}
                         </td>
 
-                        <td className="p-4 text-text-muted">
+                        <td className="p-4 text-gray-600">
                           {course.category}
                         </td>
 
-                        <td className="p-4 text-text-main">
+                        <td className="p-4 text-black">
                           ₹{course.price}
                         </td>
 
@@ -945,7 +698,7 @@ export default function Admin() {
                             <button
                               type="button"
                               onClick={() => openEditCourse(course)}
-                              className="text-blue-600 hover:text-blue-800"
+                              className="text-primary hover:text-primary"
                               title="Edit course"
                             >
                               <i className="fa-solid fa-pen" />
@@ -958,7 +711,7 @@ export default function Admin() {
                                   onClick={() =>
                                     updateCourseStatus(course.id, "Published")
                                   }
-                                  className="text-brand-primary hover:text-brand-hover"
+                                  className="text-primary hover:text-primary"
                                   title="Publish course"
                                 >
                                   <i className="fa-solid fa-check" />
@@ -969,7 +722,7 @@ export default function Admin() {
                                   onClick={() =>
                                     updateCourseStatus(course.id, "Rejected")
                                   }
-                                  className="text-orange-600 hover:text-orange-800"
+                                  className="text-primary hover:text-primary"
                                   title="Reject course"
                                 >
                                   <i className="fa-solid fa-ban" />
@@ -983,7 +736,7 @@ export default function Admin() {
                                 onClick={() =>
                                   updateCourseStatus(course.id, "Pending")
                                 }
-                                className="text-amber-600 hover:text-amber-800"
+                                className="text-primary hover:text-primary"
                                 title="Send for review"
                               >
                                 <i className="fa-solid fa-rotate-left" />
@@ -1014,14 +767,14 @@ export default function Admin() {
 
           {activeTab === "Users" && (
             <>
-              <SectionHeading
+              <Heading
                 title="User Management"
                 subtitle="View and manage students, instructors and admins"
               />
 
-              <div className="overflow-x-auto rounded-2xl border border-border bg-white">
+              <div className="overflow-x-auto rounded-2xl border border-gray-200 bg-white">
                 <table className="w-full min-w-[650px] text-left">
-                  <thead className="bg-brand-light text-sm text-brand-dark">
+                  <thead className="bg-primary/10 text-sm text-black">
                     <tr>
                       <th className="p-4">Name</th>
                       <th className="p-4">Email</th>
@@ -1034,18 +787,18 @@ export default function Admin() {
                     {filteredUsers.map((item) => (
                       <tr
                         key={item.id}
-                        className="border-t border-border"
+                        className="border-t border-gray-200"
                       >
-                        <td className="p-4 font-semibold text-text-main">
+                        <td className="p-4 font-semibold text-black">
                           {item.name}
                         </td>
 
-                        <td className="p-4 text-text-muted">
+                        <td className="p-4 text-gray-600">
                           {item.email}
                         </td>
 
                         <td className="p-4">
-                          <span className="rounded-lg bg-brand-light px-3 py-1 text-xs font-semibold text-brand-primary">
+                          <span className="rounded-lg bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
                             {item.role}
                           </span>
                         </td>
@@ -1061,7 +814,7 @@ export default function Admin() {
                               <i className="fa-solid fa-trash" />
                             </button>
                           ) : (
-                            <span className="text-sm text-text-muted">
+                            <span className="text-sm text-gray-600">
                               Protected
                             </span>
                           )}
@@ -1080,44 +833,44 @@ export default function Admin() {
 
           {activeTab === "Categories" && (
             <>
-              <SectionHeading
+              <Heading
                 title="Category Management"
                 subtitle="Create and manage course categories"
               />
 
               <form
                 onSubmit={addCategory}
-                className="mb-6 flex flex-col gap-3 rounded-2xl border border-border bg-white p-5 sm:flex-row"
+                className="mb-6 flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-5 sm:flex-row"
               >
                 <input
                   value={newCategory}
                   onChange={(e) => setNewCategory(e.target.value)}
                   placeholder="Enter new category"
-                  className="min-w-0 flex-1 rounded-lg border border-border p-3 outline-none focus:border-brand-mint"
+                  className="min-w-0 flex-1 rounded-lg border border-gray-200 p-3 outline-none focus:border-primary"
                 />
 
-                <PrimaryButton type="submit">
+                <Button type="submit">
                   <i className="fa-solid fa-plus mr-2" />
                   Add Category
-                </PrimaryButton>
+                </Button>
               </form>
 
-              <div className="rounded-2xl border border-border bg-white p-5">
-                <h2 className="mb-4 text-lg font-bold text-text-main">
+              <div className="rounded-2xl border border-gray-200 bg-white p-5">
+                <h2 className="mb-4 text-lg font-bold text-black">
                   All Categories ({categories.length})
                 </h2>
 
                 {filteredCategories.map((category) => (
                   <div
                     key={category}
-                    className="flex items-center justify-between border-b border-border py-4 last:border-0"
+                    className="flex items-center justify-between border-b border-gray-200 py-4 last:border-0"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="rounded-lg bg-brand-light p-3 text-brand-primary">
+                      <div className="rounded-lg bg-primary/10 p-3 text-primary">
                         <i className="fa-solid fa-folder" />
                       </div>
 
-                      <span className="font-medium text-text-main">
+                      <span className="font-medium text-black">
                         {category}
                       </span>
                     </div>
@@ -1149,9 +902,9 @@ export default function Admin() {
 
               <form
                 onSubmit={addCoupon}
-                className="mb-6 rounded-2xl border border-border bg-white p-5"
+                className="mb-6 rounded-2xl border border-gray-200 bg-white p-5"
               >
-                <h2 className="mb-4 text-lg font-bold text-text-main">
+                <h2 className="mb-4 text-lg font-bold text-black">
                   Create New Coupon
                 </h2>
 
@@ -1161,7 +914,7 @@ export default function Admin() {
                     value={newCoupon}
                     onChange={(e) => setNewCoupon(e.target.value)}
                     placeholder="Coupon code"
-                    className="rounded-lg border border-border p-3 outline-none focus:border-brand-mint"
+                    className="rounded-lg border border-gray-200 p-3 outline-none focus:border-primary"
                   />
 
                   <input
@@ -1172,7 +925,7 @@ export default function Admin() {
                     value={newDiscount}
                     onChange={(e) => setNewDiscount(e.target.value)}
                     placeholder="Discount percentage"
-                    className="rounded-lg border border-border p-3 outline-none focus:border-brand-mint"
+                    className="rounded-lg border border-gray-200 p-3 outline-none focus:border-primary"
                   />
 
                   <PrimaryButton type="submit">
@@ -1182,8 +935,8 @@ export default function Admin() {
                 </div>
               </form>
 
-              <div className="rounded-2xl border border-border bg-white p-5">
-                <h2 className="mb-4 text-lg font-bold text-text-main">
+              <div className="rounded-2xl border border-gray-200 bg-white p-5">
+                <h2 className="mb-4 text-lg font-bold text-black">
                   Active Coupons ({coupons.length})
                 </h2>
 
@@ -1191,15 +944,15 @@ export default function Admin() {
                   {filteredCoupons.map((coupon) => (
                     <div
                       key={coupon.id}
-                      className="rounded-xl border border-dashed border-brand-mint p-5"
+                      className="rounded-xl border border-dashed border-primary p-5"
                     >
                       <div className="flex items-start justify-between">
                         <div>
-                          <h3 className="text-xl font-bold text-brand-primary">
+                          <h3 className="text-xl font-bold text-primary">
                             {coupon.code}
                           </h3>
 
-                          <p className="mt-2 text-sm text-text-muted">
+                          <p className="mt-2 text-sm text-gray-600">
                             {coupon.discount}% discount
                           </p>
                         </div>

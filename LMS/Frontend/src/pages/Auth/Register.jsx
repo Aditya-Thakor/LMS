@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
@@ -36,8 +35,8 @@ const fields = [
     label: "Password",
     type: "password",
     placeholder: "Create a password (minimum 8 characters)",
-    minLength: 8,
     autoComplete: "new-password",
+    minLength: 8,
     required: true,
   },
 ];
@@ -45,9 +44,11 @@ const fields = [
 export default function Register() {
   const { login } = useAuth();
   const navigate = useNavigate();
-  const [error, setError] = useState("");
 
-  const handleRegister = (e) => {
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  const handleRegister = async (e) => {
     e.preventDefault();
     setError("");
 
@@ -70,36 +71,45 @@ export default function Register() {
       return;
     }
 
-    const userData = {
-      name: `${firstName} ${lastName}`,
-      firstName,
-      lastName,
-      email,
-      role: "student",
-    };
+    try {
+      setLoading(true);
 
-    login(userData);
-    navigate("/student", { replace: true });
+      const response = await fetch("http://localhost:5000/create/user", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: `${firstName}_${lastName}`,
+          email,
+          password,
+        }),
+      });
+      const result = await response.json();
+
+      if (!response.ok || !result.user) {
+        throw new Error(result.message || "Registration failed.");
+      }
+
+      login(result.user);
+      navigate("/student", { replace: true });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div>
-      {error && (
-        <p className="mb-4 text-center text-sm text-red-600">
-          {error}
-        </p>
-      )}
-
-      <Input
+    <Input
+        error={error}
         title="Create your TUPIQ account"
         subtitle="Welcome! Fill in your details to get started."
         fields={fields}
-        buttonText="Create Account"
+        loading={loading}
+        buttonText={loading ? "Creating Account..." : "Create Account"}
         footerText="Already have an account?"
         linkText="Sign in"
         linkTo="/login"
         onSubmit={handleRegister}
       />
-    </div>
   );
 }

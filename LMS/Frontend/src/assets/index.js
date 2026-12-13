@@ -1,11 +1,11 @@
-import reactImage from './React.jpeg';
-import mernImage from './MERN Stack Neon Tech Showcase.png';
-import pythonImage from './python_image.webp';
+import reactImage from './React_JS_Image.jpeg';
+import mernImage from './MERN_stack.jpeg';
+import pythonImage from './Python.jpeg';
 import UIUXImage from './UI_UXdesign.jpeg';
 import jsImage from './JS.jpeg';
-import dmImage from './Digital_marketing.webp';
+import dmImage from './Digital_marketing.jpeg';
 import logoImage  from "./Logo_image.jpeg";
-import heroImage from './WhatsApp Image 2026-12-06 at 10.20.29 PM.jpeg';
+import heroImage from './Hero_Image.png';
 export const courseImages = {
   react: reactImage,
   mern: mernImage,

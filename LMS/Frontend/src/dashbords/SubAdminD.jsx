@@ -1,4 +1,4 @@
-
+import {Alert,  DSidebar, EmptyState, StatCard, CourseCard} from "@/components/dashboard/dInput";
 import { courseImages } from "@/assets";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
@@ -21,7 +21,7 @@ const menuItems = [
 ];
 
 const inputClass =
-  "w-full rounded-xl border border-border bg-white px-4 py-3 text-sm text-text-main outline-none transition placeholder:text-text-muted/70 focus:border-brand-mint focus:ring-2 focus:ring-brand-light";
+  "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-black outline-none transition placeholder:text-gray-600/70 focus:border-primary focus:ring-2 focus:ring-primary/10";
 
 export default function SubAdminD() {
   const { user, logout } = useAuth();
@@ -276,24 +276,12 @@ export default function SubAdminD() {
     return (
       <div className="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((item) => (
-          <div
+          <StatCard
             key={item.title}
-            className="theme-card flex items-center gap-4 p-5 transition hover:-translate-y-1 hover:shadow-md"
-          >
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-light text-xl text-brand-primary">
-              <i className={`fa-solid ${item.icon}`} />
-            </div>
-
-            <div>
-              <h2 className="text-2xl font-bold text-text-main">
-                {item.value}
-              </h2>
-
-              <p className="text-sm text-text-muted">
-                {item.title}
-              </p>
-            </div>
-          </div>
+            title={item.title}
+            value={item.value}
+            icon={<i className={`fa-solid ${item.icon}`} />}
+          />
         ))}
       </div>
     );
@@ -301,7 +289,13 @@ export default function SubAdminD() {
 
   const renderCourseList = (list) => {
     if (list.length === 0) {
-      return <EmptyCourses onCreate={openCreateForm} />;
+      return (
+        <EmptyState message="No courses found.">
+          <button type="button" onClick={openCreateForm} className="mt-4 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white">
+            Create Course
+          </button>
+        </EmptyState>
+      );
     }
 
     return (
@@ -322,28 +316,28 @@ export default function SubAdminD() {
   const renderDashboard = () => (
     <>
       <div className="mb-8">
-        <p className="text-sm font-semibold tracking-wider text-brand-hover">
+        <p className="text-sm font-semibold tracking-wider text-primary">
           OVERVIEW
         </p>
 
-        <h1 className="mt-2 text-3xl font-bold text-text-main">
+        <h1 className="mt-2 text-3xl font-bold text-black">
           Welcome back, {instructorName}!
         </h1>
 
-        <p className="mt-2 text-sm text-text-muted">
+        <p className="mt-2 text-sm text-gray-600">
           Manage your courses and teaching activity.
         </p>
       </div>
 
       {renderStatistics()}
 
-      <div className="theme-card mb-8 flex flex-wrap items-center justify-between gap-5 p-6">
+      <div className="rounded-2xl border border-gray-200 bg-white mb-8 flex flex-wrap items-center justify-between gap-5 p-6">
         <div>
-          <h2 className="text-xl font-bold text-text-main">
+          <h2 className="text-xl font-bold text-black">
             Create Your Course
           </h2>
 
-          <p className="mt-2 text-sm text-text-muted">
+          <p className="mt-2 text-sm text-gray-600">
             Share your knowledge with TUPIQ students.
           </p>
         </div>
@@ -351,7 +345,7 @@ export default function SubAdminD() {
         <button
           type="button"
           onClick={openCreateForm}
-          className="rounded-lg bg-brand-dark px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-primary"
+          className="rounded-lg bg-black px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary"
         >
           <i className="fa-solid fa-plus mr-2" />
           Create New Course
@@ -359,14 +353,14 @@ export default function SubAdminD() {
       </div>
 
       <div className="mb-5 flex items-center justify-between gap-3">
-        <h2 className="text-xl font-bold text-text-main">
+        <h2 className="text-xl font-bold text-black">
           Recent Courses
         </h2>
 
         <button
           type="button"
           onClick={() => setActiveTab("My Courses")}
-          className="text-sm font-semibold text-brand-hover hover:underline"
+          className="text-sm font-semibold text-primary hover:underline"
         >
           View All
           <i className="fa-solid fa-arrow-right ml-2" />
@@ -381,11 +375,11 @@ export default function SubAdminD() {
     <>
       <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-text-main">
+          <h1 className="text-3xl font-bold text-black">
             My Courses
           </h1>
 
-          <p className="mt-2 text-sm text-text-muted">
+          <p className="mt-2 text-sm text-gray-600">
             Manage all your created courses.
           </p>
         </div>
@@ -393,7 +387,7 @@ export default function SubAdminD() {
         <button
           type="button"
           onClick={openCreateForm}
-          className="rounded-lg bg-brand-dark px-5 py-3 text-sm font-semibold text-white hover:bg-brand-primary"
+          className="rounded-lg bg-black px-5 py-3 text-sm font-semibold text-white hover:bg-primary"
         >
           <i className="fa-solid fa-plus mr-2" />
           Create Course
@@ -401,7 +395,7 @@ export default function SubAdminD() {
       </div>
 
       <div className="relative mb-6 max-w-md">
-        <i className="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-text-muted" />
+        <i className="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-gray-600" />
 
         <input
           type="search"
@@ -419,26 +413,26 @@ export default function SubAdminD() {
   const renderCreateCourse = () => (
     <>
       <div className="mb-7">
-        <p className="text-sm font-semibold tracking-wider text-brand-hover">
+        <p className="text-sm font-semibold tracking-wider text-primary">
           COURSE MANAGEMENT
         </p>
 
-        <h1 className="mt-2 text-3xl font-bold text-text-main">
+        <h1 className="mt-2 text-3xl font-bold text-black">
           {editingId !== null ? "Edit Course" : "Create New Course"}
         </h1>
 
-        <p className="mt-2 text-sm text-text-muted">
+        <p className="mt-2 text-sm text-gray-600">
           Fill in the details to manage your course.
         </p>
       </div>
 
       <form
         onSubmit={saveCourse}
-        className="theme-card max-w-4xl p-5 shadow-sm md:p-8"
+        className="rounded-2xl border border-gray-200 bg-white max-w-4xl p-5 md:p-8"
       >
         <div className="grid gap-5 md:grid-cols-2">
           <div className="md:col-span-2">
-            <label className="mb-2 block text-sm font-semibold text-text-main">
+            <label className="mb-2 block text-sm font-semibold text-black">
               Course Title *
             </label>
 
@@ -454,7 +448,7 @@ export default function SubAdminD() {
           </div>
 
           <div className="md:col-span-2">
-            <label className="mb-2 block text-sm font-semibold text-text-main">
+            <label className="mb-2 block text-sm font-semibold text-black">
               Course Description *
             </label>
 
@@ -471,7 +465,7 @@ export default function SubAdminD() {
           </div>
 
           <div className="md:col-span-2">
-            <label className="mb-2 block text-sm font-semibold text-text-main">
+            <label className="mb-2 block text-sm font-semibold text-black">
               Thumbnail Image URL
             </label>
 
@@ -488,7 +482,7 @@ export default function SubAdminD() {
               <img
                 src={form.thumbnail}
                 alt="Course preview"
-                className="mt-4 h-36 w-56 rounded-lg border border-border object-cover"
+                className="mt-4 h-36 w-56 rounded-lg border border-gray-200 object-cover"
                 onError={(event) => {
                   event.currentTarget.style.display = "none";
                 }}
@@ -500,7 +494,7 @@ export default function SubAdminD() {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold text-text-main">
+            <label className="mb-2 block text-sm font-semibold text-black">
               Category *
             </label>
 
@@ -520,7 +514,7 @@ export default function SubAdminD() {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold text-text-main">
+            <label className="mb-2 block text-sm font-semibold text-black">
               Course Level *
             </label>
 
@@ -537,7 +531,7 @@ export default function SubAdminD() {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold text-text-main">
+            <label className="mb-2 block text-sm font-semibold text-black">
               Course Price (₹) *
             </label>
 
@@ -552,16 +546,16 @@ export default function SubAdminD() {
               className={inputClass}
             />
 
-            <p className="mt-1 text-xs text-text-muted">
+            <p className="mt-1 text-xs text-gray-600">
               Enter 0 for a free course.
             </p>
           </div>
         </div>
 
-        <div className="mt-8 flex flex-wrap gap-3 border-t border-border pt-6">
+        <div className="mt-8 flex flex-wrap gap-3 border-t border-gray-200 pt-6">
           <button
             type="submit"
-            className="rounded-lg bg-brand-dark px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-primary"
+            className="rounded-lg bg-black px-6 py-3 text-sm font-semibold text-white transition hover:bg-primary"
           >
             <i className="fa-solid fa-floppy-disk mr-2" />
             {editingId !== null ? "Update Course" : "Save as Draft"}
@@ -570,7 +564,7 @@ export default function SubAdminD() {
           <button
             type="button"
             onClick={publishFromForm}
-            className="rounded-lg bg-brand-mint px-6 py-3 text-sm font-semibold text-brand-dark transition hover:bg-brand-hover"
+            className="rounded-lg bg-primary px-6 py-3 text-sm font-semibold text-white transition hover:bg-primary-dark"
           >
             <i className="fa-solid fa-paper-plane mr-2" />
             Publish Course
@@ -582,7 +576,7 @@ export default function SubAdminD() {
               resetForm();
               setActiveTab("My Courses");
             }}
-            className="rounded-lg border border-border px-6 py-3 text-sm font-semibold text-text-main transition hover:bg-page"
+            className="rounded-lg border border-gray-200 px-6 py-3 text-sm font-semibold text-black transition hover:bg-gray-50"
           >
             Cancel
           </button>
@@ -592,35 +586,35 @@ export default function SubAdminD() {
   );
 
   return (
-    <div className="min-h-screen bg-page">
-      <header className="sticky top-0 z-50 flex h-20 items-center justify-between border-b border-border bg-white/95 px-5 shadow-sm backdrop-blur md:px-8">
+    <div className="min-h-screen bg-gray-50">
+      <header className="sticky top-0 z-50 flex h-20 items-center justify-between border-b border-gray-200 bg-white/95 px-5 md:px-8">
         <Link
           to="/"
-          aria-label="LearnHub home"
+          aria-label="TUPIQ home"
           className="flex shrink-0 items-center"
         >
           <img
             src={courseImages.logo}
-            alt="LearnHub Logo"
-            className="h-15 w-auto max-w-[180px] object-contain transition-transform duration-300 hover:scale-105"
+            alt="TUPIQ Logo"
+            className="h-15 w-auto max-w-[180px] object-contain transition-transform"
           />
         </Link>
 
         <div className="flex items-center gap-3">
-          <span className="hidden text-sm font-medium text-text-muted sm:block">
+          <span className="hidden text-sm font-medium text-gray-600 sm:block">
             Instructor Panel
           </span>
 
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-dark font-bold text-brand-mint">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-black font-bold text-primary">
             {instructorInitial}
           </div>
 
           <div className="hidden sm:block">
-            <p className="text-sm font-bold text-text-main">
+            <p className="text-sm font-bold text-black">
               {instructorName}
             </p>
 
-            <p className="text-xs text-text-muted">
+            <p className="text-xs text-gray-600">
               Course Manager
             </p>
           </div>
@@ -628,133 +622,29 @@ export default function SubAdminD() {
       </header>
 
       <div className="flex min-h-[calc(100vh-80px)]">
-        {sidebarOpen && (
-          <button
-            type="button"
-            aria-label="Close sidebar"
-            onClick={() => setSidebarOpen(false)}
-            className="fixed inset-0 z-30 bg-black/40 md:hidden"
-          />
-        )}
-
-        <aside
-          className={`fixed bottom-0 left-0 top-20 z-40 flex w-[270px] flex-col bg-brand-dark p-6 text-white transition-transform duration-300 md:sticky md:top-20 md:z-10 md:min-h-[calc(100vh-80px)] ${
-            sidebarOpen
-              ? "translate-x-0"
-              : "-translate-x-full md:translate-x-0"
-          }`}
-        >
-          <div className="mb-10 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-primary text-brand-mint">
-                <i className="fa-solid fa-chalkboard-user text-xl" />
-              </div>
-
-              <div>
-                <h2 className="font-bold">Instructor</h2>
-
-                <p className="text-xs text-white/60">
-                  Management Panel
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setSidebarOpen(false)}
-              className="text-white md:hidden"
-              aria-label="Close menu"
-            >
-              <i className="fa-solid fa-xmark text-xl" />
-            </button>
-          </div>
-
-          <p className="mb-4 text-xs font-bold tracking-widest text-white/40">
-            INSTRUCTOR MENU
-          </p>
-
-          <nav className="flex-1 space-y-2">
-            {menuItems.map((item) => (
-              <button
-                key={item.name}
-                type="button"
-                onClick={() => handleMenuClick(item.name)}
-                aria-current={activeTab === item.name ? "page" : undefined}
-                className={`flex w-full items-center gap-4 rounded-xl px-5 py-4 text-left text-sm font-semibold transition ${
-                  activeTab === item.name
-                    ? "bg-brand-mint text-brand-dark"
-                    : "text-white/75 hover:bg-brand-primary hover:text-white"
-                }`}
-              >
-                <i className={`fa-solid ${item.icon} w-5`} />
-                {item.name}
-              </button>
-            ))}
-          </nav>
-
-          <div className="mt-8 border-t border-white/10 pt-6">
-            <p className="mb-3 text-xs font-bold tracking-widest text-white/40">
-              ACCOUNT
-            </p>
-
-            <Link
-              to="/"
-              className="flex items-center gap-4 rounded-xl px-5 py-3 text-sm text-white/75 transition hover:bg-brand-primary hover:text-white"
-            >
-              <i className="fa-solid fa-house w-5" />
-              View Site
-            </Link>
-
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="flex w-full items-center gap-4 rounded-xl px-5 py-3 text-left text-sm text-red-300 transition hover:bg-red-500/10 hover:text-red-200"
-            >
-              <i className="fa-solid fa-right-from-bracket w-5" />
-              Logout
-            </button>
-          </div>
-        </aside>
+        <DSidebar
+          title="Instructor"
+          icon="fa-chalkboard-user"
+          items={menuItems}
+          activeTab={activeTab}
+          onSelect={handleMenuClick}
+          open={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
+          onLogout={handleLogout}
+          offset="md:top-20 md:h-[calc(100vh-80px)]"
+        />
 
         <main className="min-w-0 flex-1 p-5 md:p-8">
           <button
             type="button"
-            className="mb-5 flex items-center gap-2 rounded-lg bg-brand-dark px-4 py-2.5 text-sm font-semibold text-white md:hidden"
+            className="mb-5 flex items-center gap-2 rounded-lg bg-black px-4 py-2.5 text-sm font-semibold text-white md:hidden"
             onClick={() => setSidebarOpen(true)}
           >
             <i className="fa-solid fa-bars" />
             Menu
           </button>
 
-          {message && (
-            <div
-              role="status"
-              className={`mb-6 flex items-center justify-between gap-3 rounded-xl border p-4 text-sm font-medium ${
-                messageType === "error"
-                  ? "border-red-200 bg-red-50 text-red-700"
-                  : "border-brand-mint bg-brand-light text-brand-dark"
-              }`}
-            >
-              <span className="flex items-center gap-3">
-                <i
-                  className={`fa-solid ${
-                    messageType === "error"
-                      ? "fa-circle-exclamation"
-                      : "fa-circle-check"
-                  }`}
-                />
-                {message}
-              </span>
-
-              <button
-                type="button"
-                onClick={() => setMessage("")}
-                aria-label="Close message"
-              >
-                <i className="fa-solid fa-xmark" />
-              </button>
-            </div>
-          )}
+          <Alert message={message} type={messageType} onClose={() => setMessage("")} />
 
           {activeTab === "Dashboard" && renderDashboard()}
           {activeTab === "My Courses" && renderMyCourses()}
@@ -765,121 +655,4 @@ export default function SubAdminD() {
   );
 }
 
-function EmptyCourses({ onCreate }) {
-  return (
-    <div className="theme-card px-5 py-14 text-center">
-      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-light text-2xl text-brand-primary">
-        <i className="fa-solid fa-book-open" />
-      </div>
 
-      <h2 className="mt-5 text-xl font-bold text-text-main">
-        No courses found
-      </h2>
-
-      <p className="mt-2 text-sm text-text-muted">
-        Create your first course to get started.
-      </p>
-
-      <button
-        type="button"
-        onClick={onCreate}
-        className="mt-5 rounded-lg bg-brand-dark px-5 py-3 text-sm font-semibold text-white hover:bg-brand-primary"
-      >
-        <i className="fa-solid fa-plus mr-2" />
-        Create Course
-      </button>
-    </div>
-  );
-}
-
-function CourseCard({ course, onEdit, onDelete, onStatus }) {
-  const isPublished = course.status === "Published";
-
-  return (
-    <div className="theme-card overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-lg">
-      {course.thumbnail ? (
-        <img
-          src={course.thumbnail}
-          alt={course.title}
-          className="h-44 w-full object-cover"
-        />
-      ) : (
-        <div className="flex h-44 items-center justify-center bg-brand-light">
-          <i className="fa-solid fa-book-open text-5xl text-brand-primary" />
-        </div>
-      )}
-
-      <div className="p-5">
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <span className="rounded-full bg-brand-light px-3 py-1 text-xs font-semibold text-brand-primary">
-            {course.category || "General"}
-          </span>
-
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${
-              isPublished
-                ? "bg-brand-light text-brand-primary"
-                : "bg-amber-100 text-amber-700"
-            }`}
-          >
-            {course.status || "Draft"}
-          </span>
-        </div>
-
-        <h3 className="mb-2 line-clamp-1 text-lg font-bold text-text-main">
-          {course.title}
-        </h3>
-
-        <p className="line-clamp-2 min-h-10 text-sm text-text-muted">
-          {course.description}
-        </p>
-
-        <div className="mt-4 flex items-center justify-between text-sm">
-          <span className="text-text-muted">
-            {course.level || "Beginner"}
-          </span>
-
-          <span className="font-bold text-brand-primary">
-            {Number(course.price) === 0
-              ? "Free"
-              : `₹${course.price}`}
-          </span>
-        </div>
-
-        <div className="mt-5 flex gap-2 border-t border-border pt-4">
-          <button
-            type="button"
-            onClick={() => onEdit(course)}
-            className="flex flex-1 items-center justify-center gap-2 rounded-lg border border-brand-primary py-2 text-sm font-semibold text-brand-primary transition hover:bg-brand-light"
-          >
-            <i className="fa-solid fa-pen" />
-            Edit
-          </button>
-
-          <button
-            type="button"
-            onClick={() =>
-              onStatus(
-                course.id,
-                isPublished ? "Draft" : "Published"
-              )
-            }
-            className="flex-1 rounded-lg bg-brand-dark py-2 text-sm font-semibold text-white transition hover:bg-brand-primary"
-          >
-            {isPublished ? "Unpublish" : "Publish"}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onDelete(course.id)}
-            title="Delete course"
-            aria-label="Delete course"
-            className="rounded-lg border border-red-200 px-3 text-red-500 transition hover:bg-red-50"
-          >
-            <i className="fa-solid fa-trash" />
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}

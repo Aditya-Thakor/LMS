@@ -6,14 +6,15 @@ import {
 } from "react";
 import { useNavigate } from "react-router-dom";
 
+const STORAGE_KEY = "learnhub_user";
 const AuthContext = createContext(null);
 
 const getStoredUser = () => {
   try {
-    const storedUser = localStorage.getItem("learnhub_user");
+    const storedUser = localStorage.getItem(STORAGE_KEY);
     return storedUser ? JSON.parse(storedUser) : null;
   } catch {
-    localStorage.removeItem("learnhub_user");
+    localStorage.removeItem(STORAGE_KEY);
     return null;
   }
 };
@@ -25,12 +26,12 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(getStoredUser);
 
   const login = (userData = { name: "Learner" }) => {
-    localStorage.setItem("learnhub_user", JSON.stringify(userData));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(userData));
     setUser(userData);
   };
 
   const logout = () => {
-    localStorage.removeItem("learnhub_user");
+    localStorage.removeItem(STORAGE_KEY);
     setUser(null);
     setQuery("");
     navigate("/login", { replace: true });
