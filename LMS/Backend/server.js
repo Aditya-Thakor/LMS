@@ -10,12 +10,14 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
-
 connectDB();
+
+const PORT =  5000;
+
 app.post("/create/user", async (req, res) => {
     try {
         const { username, email, password } = req.body;
-
+         console.log({username});
         const user = new User({ username, email, password });
         await user.save();
         res.json({ message: "User created successfully", user });
@@ -24,8 +26,6 @@ app.post("/create/user", async (req, res) => {
         res.json({ error: error.message });
     }
 });
-const PORT = process.env.PORT || 5200;
-
 app.listen(PORT, () => {
     console.log(`Server started on port ${PORT}`);
 });
