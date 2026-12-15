@@ -23,7 +23,7 @@ app.post("/create/user", async (req, res) => {
       
 =======
 connectDb();
-
+const PORT = 5000;
 
 app.post('/create/user', async(req,res)=>{
 
@@ -46,7 +46,6 @@ app.post('/create/user', async(req,res)=>{
             error
         });
         console.log(error);
-        
     }
 <<<<<<< HEAD
 });
