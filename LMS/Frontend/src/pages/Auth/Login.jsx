@@ -43,13 +43,30 @@ export default function Login() {
     }
 
     const userData = {
-      name: email.split("@")[0],
+      // name: email.split("@")[0],
       email,
-      role: "student",
+      password
+      // role: "student",
     };
 
-    login(userData);
-    navigate("/student", { replace: true });
+    // console.log(userData);
+
+    try {
+      
+      fetch("",{
+        method:"post",
+        headers:{'content-type':'application/json'},
+        body:JSON.stringify(userData)
+      })
+
+    } catch (error) {
+      console.log(error);
+      
+    }
+    
+
+    // login(userData);
+    // navigate("/student", { replace: true });
   };
 
   return (
