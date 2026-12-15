@@ -59,7 +59,7 @@ const socials = [
 
 export default function Footer() {
   return (
-    <footer className="relative overflow-hidden border-t border-gray-200 bg-white text-black">
+    <footer className="relative overflow-hidden border-t border-gray-200 bg-black text-white">
 
       <div className="relative mx-auto max-w-[1620px] px-6 pb-6 pt-6">
 
@@ -73,13 +73,13 @@ export default function Footer() {
               className="inline-flex items-center"
             >
               <img
-                src={courseImages.logo}
+                src={courseImages.whiteLogo}
                 alt="TUPIQ Logo"
-                className="h-15 w-auto max-w-[200px] object-contain mix-blend-multiply transition-transform"
+                className="h-15 w-auto max-w-[200px] object-contain transition-transform"
               />
             </Link>
 
-            <p className="mt-3 max-w-[430px] text-sm leading-7 text-gray-600">
+            <p className="mt-3 max-w-[430px] text-sm leading-7 text-gray-400">
               A learning platform where students discover great courses
               and instructors share their expertise.
             </p>
@@ -92,7 +92,7 @@ export default function Footer() {
                     aria-label={social.label}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="grid h-11 w-11 place-items-center rounded-full border border-gray-200 bg-white text-black transition-all hover:border-primary hover:bg-primary hover:text-white"
+                    className="grid h-11 w-11 place-items-center rounded-full border border-gray-200 bg-black text-white transition-all hover:border-primary hover:bg-primary hover:text-white"
                   >
                     <i className={`fa-brands ${social.icon} text-lg`}></i>
                   </a>
@@ -104,7 +104,7 @@ export default function Footer() {
           {columns.map((column) => (
             <nav key={column.title} aria-label={column.title}>
 
-              <h3 className="text-base font-bold text-black">
+              <h3 className="text-base font-bold text-white">
                 {column.title}
               </h3>
 
@@ -113,7 +113,7 @@ export default function Footer() {
                   <li key={link.label}>
                     <Link
                       to={link.href}
-                      className="text-sm text-gray-600 transition-colors hover:text-primary"
+                      className="text-sm text-gray-400 transition-colors hover:text-primary"
                     >
                       {link.label}
                     </Link>
@@ -128,7 +128,7 @@ export default function Footer() {
 
         <div className="mt-12 flex flex-col justify-between gap-4 border-t border-gray-200 pt-7 sm:flex-row sm:items-center">
 
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-gray-400">
             &copy; {new Date().getFullYear()}{" "}
             <span className="font-semibold text-primary">
               TUPIQ
@@ -136,7 +136,7 @@ export default function Footer() {
             . All rights reserved.
           </p>
 
-          <p className="text-sm font-medium text-gray-600">
+          <p className="text-sm font-medium text-gray-400">
             Learn Today. Lead Tomorrow.
           </p>
 
