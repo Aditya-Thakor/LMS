@@ -1,4 +1,3 @@
-
 import { courseImages } from "../assets";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -57,6 +56,9 @@ const getSavedStudent = (user) => {
   }
 };
 
+const getProgress = (course) =>
+  Math.min(100, Math.max(0, Number(course.progress) || 0));
+
 const menuItems = [
   { name: "Profile", icon: faUser },
   { name: "My Courses", icon: faBookOpen },
@@ -65,7 +67,7 @@ const menuItems = [
 ];
 
 const inputClass =
-  "w-full rounded-xl border border-border bg-white px-4 py-3 text-sm text-text-main outline-none transition placeholder:text-text-muted/70 focus:border-brand-mint focus:ring-2 focus:ring-brand-light disabled:cursor-not-allowed disabled:bg-page disabled:text-text-muted";
+  "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-black outline-none transition placeholder:text-gray-600/70 focus:border-primary focus:ring-2 focus:ring-primary/10 disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-600";
 
 export default function StudentP() {
   const { user, logout } = useAuth();
@@ -79,7 +81,7 @@ export default function StudentP() {
 
   const fileRef = useRef(null);
 
-  const courses = Array.isArray(sCourses) ? sCourses : [];
+  const courses = sCourses;
 
   const completedCourses = courses.filter(
     (course) => Number(course.progress) >= 100
@@ -88,14 +90,7 @@ export default function StudentP() {
   const averageProgress =
     courses.length > 0
       ? Math.round(
-          courses.reduce((total, course) => {
-            const progress = Math.min(
-              100,
-              Math.max(0, Number(course.progress) || 0)
-            );
-
-            return total + progress;
-          }, 0) / courses.length
+          courses.reduce((total, course) => total + getProgress(course), 0) / courses.length
         )
       : 0;
 
@@ -212,17 +207,13 @@ export default function StudentP() {
     setMessage("");
   };
 
-  const handleLogout = () => {
-    logout();
-  };
-
   const renderProfile = () => (
     <div className="space-y-6">
-      <div className="theme-card overflow-hidden">
-        <div className="bg-brand-dark px-6 py-8 text-white sm:px-8">
+      <div className="rounded-2xl border border-gray-200 bg-white overflow-hidden">
+        <div className="bg-black px-6 py-8 text-white sm:px-8">
           <div className="flex flex-col items-center gap-5 sm:flex-row">
             <div className="relative">
-              <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-white/20 bg-brand-primary text-3xl font-bold text-brand-mint">
+              <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-white/20 bg-primary text-3xl font-bold text-primary">
                 {student.avatar ? (
                   <img
                     src={student.avatar}
@@ -237,7 +228,7 @@ export default function StudentP() {
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center rounded-full border-2 border-brand-dark bg-brand-mint text-brand-dark transition hover:bg-brand-hover"
+                className="absolute bottom-0 right-0 flex h-9 w-9 items-center justify-center rounded-full border-2 border-black bg-primary text-white transition hover:bg-primary-dark"
                 title="Upload profile photo"
                 aria-label="Upload profile photo"
               >
@@ -254,7 +245,7 @@ export default function StudentP() {
             </div>
 
             <div className="text-center sm:text-left">
-              <p className="mb-1 text-sm font-medium text-brand-mint">
+              <p className="mb-1 text-sm font-medium text-primary">
                 Student Account
               </p>
 
@@ -271,11 +262,11 @@ export default function StudentP() {
 
         <div className="flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center sm:px-8">
           <div>
-            <h3 className="text-lg font-bold text-text-main">
+            <h3 className="text-lg font-bold text-black">
               Personal Information
             </h3>
 
-            <p className="mt-1 text-sm text-text-muted">
+            <p className="mt-1 text-sm text-gray-600">
               Manage your personal profile details.
             </p>
           </div>
@@ -284,7 +275,7 @@ export default function StudentP() {
             <button
               type="button"
               onClick={() => setEditing(true)}
-              className="theme-button flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm"
+              className="bg-primary font-semibold text-white transition hover:bg-primary-dark flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm"
             >
               <FontAwesomeIcon icon={faPenToSquare} />
               Edit Profile
@@ -298,7 +289,7 @@ export default function StudentP() {
         >
           <div className="grid gap-5 md:grid-cols-2">
             <div>
-              <label className="mb-2 block text-sm font-semibold text-text-main">
+              <label className="mb-2 block text-sm font-semibold text-black">
                 Full Name
               </label>
 
@@ -316,14 +307,14 @@ export default function StudentP() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-text-main">
+              <label className="mb-2 block text-sm font-semibold text-black">
                 Email Address
               </label>
 
               <div className="relative">
                 <FontAwesomeIcon
                   icon={faEnvelope}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-600"
                 />
 
                 <input
@@ -336,14 +327,14 @@ export default function StudentP() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-text-main">
+              <label className="mb-2 block text-sm font-semibold text-black">
                 Phone Number
               </label>
 
               <div className="relative">
                 <FontAwesomeIcon
                   icon={faPhone}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-600"
                 />
 
                 <input
@@ -359,14 +350,14 @@ export default function StudentP() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-text-main">
+              <label className="mb-2 block text-sm font-semibold text-black">
                 Location
               </label>
 
               <div className="relative">
                 <FontAwesomeIcon
                   icon={faLocationDot}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-600"
                 />
 
                 <input
@@ -383,7 +374,7 @@ export default function StudentP() {
           </div>
 
           <div>
-            <label className="mb-2 block text-sm font-semibold text-text-main">
+            <label className="mb-2 block text-sm font-semibold text-black">
               About Me
             </label>
 
@@ -402,7 +393,7 @@ export default function StudentP() {
             <div className="flex flex-wrap gap-3">
               <button
                 type="submit"
-                className="theme-button flex items-center gap-2 rounded-xl px-6 py-3 text-sm"
+                className="bg-primary font-semibold text-white transition hover:bg-primary-dark flex items-center gap-2 rounded-xl px-6 py-3 text-sm"
               >
                 <FontAwesomeIcon icon={faFloppyDisk} />
                 Save Changes
@@ -411,7 +402,7 @@ export default function StudentP() {
               <button
                 type="button"
                 onClick={cancelEditing}
-                className="flex items-center gap-2 rounded-xl border border-border px-6 py-3 text-sm font-semibold text-text-main transition hover:bg-page"
+                className="flex items-center gap-2 rounded-xl border border-gray-200 px-6 py-3 text-sm font-semibold text-black transition hover:bg-gray-50"
               >
                 <FontAwesomeIcon icon={faXmark} />
                 Cancel
@@ -426,33 +417,33 @@ export default function StudentP() {
   const renderCourses = () => (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-text-main">
+        <h2 className="text-2xl font-bold text-black">
           My Courses
         </h2>
 
-        <p className="mt-2 text-sm text-text-muted">
+        <p className="mt-2 text-sm text-gray-600">
           Continue learning and track your course progress.
         </p>
       </div>
 
       {courses.length === 0 ? (
-        <div className="theme-card p-10 text-center">
+        <div className="rounded-2xl border border-gray-200 bg-white p-10 text-center">
           <FontAwesomeIcon
             icon={faBookOpen}
-            className="text-4xl text-brand-primary"
+            className="text-4xl text-primary"
           />
 
-          <h3 className="mt-4 text-lg font-bold text-text-main">
+          <h3 className="mt-4 text-lg font-bold text-black">
             No courses enrolled yet
           </h3>
 
-          <p className="mt-2 text-sm text-text-muted">
+          <p className="mt-2 text-sm text-gray-600">
             Explore our courses and start learning today.
           </p>
 
           <Link
             to="/courses"
-            className="theme-button mt-5 inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm"
+            className="bg-primary font-semibold text-white transition hover:bg-primary-dark mt-5 inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm"
           >
             <FontAwesomeIcon icon={faMagnifyingGlass} />
             Browse Courses
@@ -461,59 +452,56 @@ export default function StudentP() {
       ) : (
         <div className="grid gap-6 md:grid-cols-2">
           {courses.map((course) => {
-            const progress = Math.min(
-              100,
-              Math.max(0, Number(course.progress) || 0)
-            );
+            const progress = getProgress(course);
 
             return (
               <div
                 key={course.id}
-                className="theme-card overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-lg"
+                className="rounded-2xl border border-gray-200 bg-white overflow-hidden transition"
               >
-                <div className="h-44 overflow-hidden bg-brand-light">
+                <div className="h-44 overflow-hidden bg-primary/10">
                   {course.image ? (
                     <img
                       src={course.image}
                       alt={course.title}
-                      className="h-full w-full object-cover transition duration-300 hover:scale-105"
+                      className="h-full w-full object-cover transition"
                     />
                   ) : (
                     <div className="flex h-full items-center justify-center">
                       <FontAwesomeIcon
                         icon={faGraduationCap}
-                        className="text-5xl text-brand-primary"
+                        className="text-5xl text-primary"
                       />
                     </div>
                   )}
                 </div>
 
                 <div className="p-5">
-                  <span className="rounded-full bg-brand-light px-3 py-1 text-xs font-semibold text-brand-primary">
+                  <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
                     {course.category || "General"}
                   </span>
 
-                  <h3 className="mt-4 text-lg font-bold text-text-main">
+                  <h3 className="mt-4 text-lg font-bold text-black">
                     {course.title}
                   </h3>
 
-                  <p className="mt-2 text-sm text-text-muted">
-                    Instructor: {course.instructor || "LearnHub"}
+                  <p className="mt-2 text-sm text-gray-600">
+                    Instructor: {course.instructor || "TUPIQ"}
                   </p>
 
                   <div className="mt-5">
                     <div className="mb-2 flex justify-between text-sm">
-                      <span className="font-medium text-text-main">
+                      <span className="font-medium text-black">
                         Course Progress
                       </span>
 
-                      <span className="font-bold text-brand-primary">
+                      <span className="font-bold text-primary">
                         {progress}%
                       </span>
                     </div>
 
                     <div
-                      className="h-2 overflow-hidden rounded-full bg-brand-light"
+                      className="h-2 overflow-hidden rounded-full bg-primary/10"
                       role="progressbar"
                       aria-label={`${course.title} progress`}
                       aria-valuenow={progress}
@@ -521,21 +509,21 @@ export default function StudentP() {
                       aria-valuemax={100}
                     >
                       <div
-                        className="h-full rounded-full bg-brand-mint transition-all duration-500"
+                        className="h-full rounded-full bg-primary transition-all"
                         style={{ width: `${progress}%` }}
                       />
                     </div>
                   </div>
 
                   {progress === 100 ? (
-                    <div className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-brand-light px-4 py-3 text-sm font-semibold text-brand-primary">
+                    <div className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-primary/10 px-4 py-3 text-sm font-semibold text-primary">
                       <FontAwesomeIcon icon={faCircleCheck} />
                       Course Completed
                     </div>
                   ) : (
                     <Link
                       to={`/learn/${course.id}`}
-                      className="theme-button mt-5 flex items-center justify-center gap-2 rounded-xl py-3 text-sm"
+                      className="bg-primary font-semibold text-white transition hover:bg-primary-dark mt-5 flex items-center justify-center gap-2 rounded-xl py-3 text-sm"
                     >
                       Continue Learning
                       <FontAwesomeIcon
@@ -556,27 +544,27 @@ export default function StudentP() {
   const renderCertificates = () => (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-text-main">
+        <h2 className="text-2xl font-bold text-black">
           My Certificates
         </h2>
 
-        <p className="mt-2 text-sm text-text-muted">
+        <p className="mt-2 text-sm text-gray-600">
           Certificates earned after completing your courses.
         </p>
       </div>
 
       {completedCourses.length === 0 ? (
-        <div className="theme-card p-10 text-center">
+        <div className="rounded-2xl border border-gray-200 bg-white p-10 text-center">
           <FontAwesomeIcon
             icon={faAward}
-            className="text-5xl text-brand-primary"
+            className="text-5xl text-primary"
           />
 
-          <h3 className="mt-4 text-lg font-bold text-text-main">
+          <h3 className="mt-4 text-lg font-bold text-black">
             No certificates available
           </h3>
 
-          <p className="mt-2 text-sm text-text-muted">
+          <p className="mt-2 text-sm text-gray-600">
             Complete a course to earn your certificate.
           </p>
         </div>
@@ -585,35 +573,35 @@ export default function StudentP() {
           {completedCourses.map((course) => (
             <div
               key={course.id}
-              className="theme-card border-t-4 border-t-brand-mint p-6"
+              className="rounded-2xl border border-gray-200 bg-white border-t-4 border-t-primary p-6"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <FontAwesomeIcon
                     icon={faCertificate}
-                    className="text-3xl text-brand-primary"
+                    className="text-3xl text-primary"
                   />
 
-                  <h3 className="mt-4 text-lg font-bold text-text-main">
+                  <h3 className="mt-4 text-lg font-bold text-black">
                     {course.title}
                   </h3>
 
-                  <p className="mt-2 text-sm text-text-muted">
+                  <p className="mt-2 text-sm text-gray-600">
                     Successfully completed
                   </p>
                 </div>
 
-                <span className="shrink-0 rounded-full bg-brand-light px-3 py-1 text-xs font-bold text-brand-primary">
+                <span className="shrink-0 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold text-primary">
                   Completed
                 </span>
               </div>
 
-              <div className="mt-5 border-t border-border pt-4">
-                <p className="text-sm text-text-muted">
+              <div className="mt-5 border-t border-gray-200 pt-4">
+                <p className="text-sm text-gray-600">
                   Awarded to
                 </p>
 
-                <p className="mt-1 font-semibold text-text-main">
+                <p className="mt-1 font-semibold text-black">
                   {student.name}
                 </p>
               </div>
@@ -627,38 +615,38 @@ export default function StudentP() {
   const renderSettings = () => (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-text-main">
+        <h2 className="text-2xl font-bold text-black">
           Account Settings
         </h2>
 
-        <p className="mt-2 text-sm text-text-muted">
+        <p className="mt-2 text-sm text-gray-600">
           Manage your TUPIQ account information.
         </p>
       </div>
 
-      <div className="theme-card divide-y divide-border">
+      <div className="rounded-2xl border border-gray-200 bg-white divide-y divide-gray-200">
         <div className="p-6">
-          <h3 className="font-bold text-text-main">
+          <h3 className="font-bold text-black">
             Account Information
           </h3>
 
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div>
-              <p className="text-xs text-text-muted">
+              <p className="text-xs text-gray-600">
                 Email Address
               </p>
 
-              <p className="mt-1 font-medium text-text-main">
+              <p className="mt-1 font-medium text-black">
                 {student.email}
               </p>
             </div>
 
             <div>
-              <p className="text-xs text-text-muted">
+              <p className="text-xs text-gray-600">
                 Account Role
               </p>
 
-              <p className="mt-1 font-medium capitalize text-text-main">
+              <p className="mt-1 font-medium capitalize text-black">
                 {user?.role || "Student"}
               </p>
             </div>
@@ -666,35 +654,35 @@ export default function StudentP() {
         </div>
 
         <div className="p-6">
-          <h3 className="font-bold text-text-main">
+          <h3 className="font-bold text-black">
             Profile Management
           </h3>
 
-          <p className="mt-2 text-sm text-text-muted">
+          <p className="mt-2 text-sm text-gray-600">
             Update your name, phone number, location and profile photo.
           </p>
 
           <button
             type="button"
             onClick={() => changeTab("Profile")}
-            className="theme-button mt-4 rounded-xl px-5 py-3 text-sm"
+            className="bg-primary font-semibold text-white transition hover:bg-primary-dark mt-4 rounded-xl px-5 py-3 text-sm"
           >
             Manage Profile
           </button>
         </div>
 
         <div className="p-6">
-          <h3 className="font-bold text-text-main">
+          <h3 className="font-bold text-black">
             Account Access
           </h3>
 
-          <p className="mt-2 text-sm text-text-muted">
+          <p className="mt-2 text-sm text-gray-600">
             Sign out from your student account.
           </p>
 
           <button
             type="button"
-            onClick={handleLogout}
+            onClick={logout}
             className="mt-4 inline-flex items-center gap-2 rounded-xl border border-red-200 px-5 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-50"
           >
             <FontAwesomeIcon icon={faRightFromBracket} />
@@ -722,30 +710,30 @@ export default function StudentP() {
   };
 
   return (
-    <div className="min-h-screen bg-page">
-      <header className="sticky top-0 z-40 border-b border-border bg-white/95 backdrop-blur">
+    <div className="min-h-screen bg-gray-50">
+      <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/95">
         <div className="mx-auto flex max-w-[1600px] items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link
             to="/"
-            aria-label="LearnHub home"
+            aria-label="TUPIQ home"
             className="flex shrink-0 items-center"
           >
             <img
               src={courseImages.logo}
-              alt="LearnHub Logo"
-              className="h-15 w-auto max-w-[180px] object-contain transition-transform duration-300 hover:scale-105"
+              alt="TUPIQ Logo"
+              className="h-15 w-auto max-w-[180px] object-contain mix-blend-multiply transition-transform"
             />
           </Link>
 
           <div className="flex items-center gap-4">
             <Link
               to="/courses"
-              className="hidden text-sm font-semibold text-text-muted transition hover:text-brand-primary sm:block"
+              className="hidden text-sm font-semibold text-gray-600 transition hover:text-primary sm:block"
             >
               Browse Courses
             </Link>
 
-            <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-brand-light font-bold text-brand-primary">
+            <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-primary/10 font-bold text-primary">
               {student.avatar ? (
                 <img
                   src={student.avatar}
@@ -759,8 +747,8 @@ export default function StudentP() {
 
             <button
               type="button"
-              onClick={handleLogout}
-              className="rounded-lg border border-border px-3 py-2 text-sm font-semibold text-text-main transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+              onClick={logout}
+              className="rounded-lg border border-gray-200 px-3 py-2 text-sm font-semibold text-black transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
             >
               Logout
             </button>
@@ -769,9 +757,9 @@ export default function StudentP() {
       </header>
 
       <div className="mx-auto flex max-w-[1600px] flex-col lg:flex-row">
-        <aside className="hidden min-h-[calc(100vh-73px)] w-64 shrink-0 flex-col bg-brand-dark p-5 lg:flex">
+        <aside className="hidden min-h-[calc(100vh-73px)] w-64 shrink-0 flex-col bg-black p-5 lg:flex">
           <div className="mb-8 rounded-2xl bg-white/5 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-brand-mint">
+            <p className="text-xs font-semibold uppercase tracking-wider text-primary">
               Student Dashboard
             </p>
 
@@ -792,10 +780,10 @@ export default function StudentP() {
                 onClick={() => changeTab(item.name)}
                 aria-current={activeTab === item.name ? "page" : undefined}
                 className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition ${
-                  activeTab === item.name
-                    ? "bg-brand-mint text-brand-dark"
-                    : "text-white/75 hover:bg-white/10 hover:text-white"
-                }`}
+ activeTab === item.name
+ ? "bg-primary text-white"
+ : "text-white/75 hover:bg-white/10 hover:text-white"
+ }`}
               >
                 <FontAwesomeIcon icon={item.icon} className="w-5" />
                 {item.name}
@@ -814,67 +802,67 @@ export default function StudentP() {
 
         <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-10">
           <div className="mb-7">
-            <p className="text-sm font-semibold tracking-wide text-brand-hover">
+            <p className="text-sm font-semibold tracking-wide text-primary">
               TUPIQ / STUDENT
             </p>
 
-            <h1 className="mt-2 text-3xl font-bold text-brand-dark">
+            <h1 className="mt-2 text-3xl font-bold text-black">
               Student Dashboard
             </h1>
 
-            <p className="mt-2 text-sm text-text-muted">
+            <p className="mt-2 text-sm text-gray-600">
               Manage your learning journey from one place.
             </p>
           </div>
 
           <div className="mb-7 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="theme-card p-5">
+            <div className="rounded-2xl border border-gray-200 bg-white p-5">
               <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-text-muted">
+                <p className="text-sm font-medium text-gray-600">
                   Enrolled Courses
                 </p>
 
                 <FontAwesomeIcon
                   icon={faBookOpen}
-                  className="text-xl text-brand-primary"
+                  className="text-xl text-primary"
                 />
               </div>
 
-              <h3 className="mt-3 text-3xl font-bold text-brand-dark">
+              <h3 className="mt-3 text-3xl font-bold text-black">
                 {courses.length}
               </h3>
             </div>
 
-            <div className="theme-card p-5">
+            <div className="rounded-2xl border border-gray-200 bg-white p-5">
               <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-text-muted">
+                <p className="text-sm font-medium text-gray-600">
                   Completed Courses
                 </p>
 
                 <FontAwesomeIcon
                   icon={faAward}
-                  className="text-xl text-brand-primary"
+                  className="text-xl text-primary"
                 />
               </div>
 
-              <h3 className="mt-3 text-3xl font-bold text-brand-dark">
+              <h3 className="mt-3 text-3xl font-bold text-black">
                 {completedCourses.length}
               </h3>
             </div>
 
-            <div className="theme-card p-5">
+            <div className="rounded-2xl border border-gray-200 bg-white p-5">
               <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-text-muted">
+                <p className="text-sm font-medium text-gray-600">
                   Average Progress
                 </p>
 
                 <FontAwesomeIcon
                   icon={faChartLine}
-                  className="text-xl text-brand-primary"
+                  className="text-xl text-primary"
                 />
               </div>
 
-              <h3 className="mt-3 text-3xl font-bold text-brand-dark">
+              <h3 className="mt-3 text-3xl font-bold text-black">
                 {averageProgress}%
               </h3>
             </div>
@@ -887,10 +875,10 @@ export default function StudentP() {
                 type="button"
                 onClick={() => changeTab(item.name)}
                 className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${
-                  activeTab === item.name
-                    ? "bg-brand-dark text-white"
-                    : "border border-border bg-white text-text-muted"
-                }`}
+ activeTab === item.name
+ ? "bg-black text-white"
+ : "border border-gray-200 bg-white text-gray-600"
+ }`}
               >
                 <FontAwesomeIcon icon={item.icon} />
                 {item.name}
@@ -902,12 +890,12 @@ export default function StudentP() {
             <div
               role="status"
               className={`mb-6 flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium ${
-                messageType === "error"
-                  ? "border-red-200 bg-red-50 text-red-700"
-                  : messageType === "info"
-                    ? "border-blue-200 bg-blue-50 text-blue-700"
-                    : "border-green-200 bg-green-50 text-green-700"
-              }`}
+ messageType === "error"
+ ? "border-red-200 bg-red-50 text-red-700"
+ : messageType === "info"
+ ? "border-blue-200 bg-blue-50 text-blue-700"
+ : "border-green-200 bg-green-50 text-green-700"
+ }`}
             >
               <span>{message}</span>
 

@@ -53,14 +53,8 @@ export default function Login() {
   };
 
   return (
-    <div>
-      {error && (
-        <p className="mb-4 text-center text-sm text-red-600">
-          {error}
-        </p>
-      )}
-
-      <Input
+    <Input
+        error={error}
         title="Sign in to TUPIQ"
         subtitle="Welcome back! Please sign in to continue."
         fields={fields}
@@ -70,6 +64,5 @@ export default function Login() {
         linkTo="/register"
         onSubmit={handleLogin}
       />
-    </div>
   );
 }

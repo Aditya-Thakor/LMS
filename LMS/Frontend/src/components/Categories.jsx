@@ -9,19 +9,19 @@ function Categories() {
   };
 
   return (
-    <section id="categories" className="bg-[#F5F7F2] px-6 py-16">
+    <section id="categories" className="bg-white px-6 py-16">
       <div className="mx-auto max-w-7xl">
 
         <div className="mb-10 text-center">
-          <span className="text-sm font-semibold uppercase tracking-wider text-[#45A98F]">
+          <span className="text-sm font-semibold uppercase tracking-wider text-primary">
             Find Your Interest
           </span>
 
-          <h2 className="mt-2 text-3xl font-bold text-[#102A2A] sm:text-4xl">
+          <h2 className="mt-2 text-3xl font-bold text-black sm:text-4xl">
             Explore Categories
           </h2>
 
-          <p className="mt-3 text-[#647873]">
+          <p className="mt-3 text-gray-600">
             Choose your learning path and start building your future.
           </p>
         </div>
@@ -32,21 +32,21 @@ function Categories() {
               key={item.name}
               type="button"
               onClick={() => handleCategoryClick(item.name)}
-              className="group rounded-2xl border border-[#DCE7E1] bg-white p-6 text-left shadow-sm transition duration-300 hover:-translate-y-2 hover:border-[#65BFA8] hover:shadow-xl hover:shadow-[#102A2A]/10"
+              className="group rounded-2xl border border-gray-200 bg-white p-6 text-left transition hover:border-primary"
             >
-              <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#DDF3E9] text-[#247D68] transition duration-300 group-hover:bg-[#65BFA8] group-hover:text-[#102A2A]">
+              <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-primary/10 text-primary transition group-hover:bg-primary group-hover:text-white">
                 <i className={`${item.icon} text-2xl`}></i>
               </div>
 
-              <h3 className="mt-5 text-lg font-bold text-[#102A2A] transition group-hover:text-[#247D68]">
+              <h3 className="mt-5 text-lg font-bold text-black transition group-hover:text-primary">
                 {item.name}
               </h3>
 
-              <p className="mt-2 text-sm text-[#71827C]">
+              <p className="mt-2 text-sm text-gray-600">
                 {item.count}
               </p>
 
-              <div className="mt-4 flex items-center gap-2 text-sm font-semibold text-[#45A98F]">
+              <div className="mt-4 flex items-center gap-2 text-sm font-semibold text-primary">
                 Explore
                 <i className="fa-solid fa-arrow-right transition-transform group-hover:translate-x-1"></i>
               </div>

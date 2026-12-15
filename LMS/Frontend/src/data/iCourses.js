@@ -20,5 +20,3 @@ export const iCourses = [
     status: "Draft",
   },
 ];
-
-
