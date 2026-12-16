@@ -1,8 +1,8 @@
-const express = require('express');
-const cors = require('cors');
-const connectDb = require('./config/db.config');
+const express = require("express");
+const cors = require("cors");
+const connectDb = require("./config/db.config");
 const env = require("dotenv");
-const User = require('./models/user.model');
+const User = require("./models/user.model");
 env.config();
 const app = express();
 
@@ -11,30 +11,65 @@ app.use(express.json());
 connectDb();
 const PORT = 5000;
 
-app.post('/create/user', async(req,res)=>{
-
-    try {
-        const {username,email,password}=req.body;
+app.post("/create/user", async (req, res) => {
+  try {
+    const { username, email, password } = req.body;
 
     //  const user= await User.create(req.body);
     //  const user= await User.create({username,email,password});
-     const user= new User({username,email,password});
+    const user = new User({ username, email, password });
 
-     await user.save();
+    await user.save();
 
-     res.json({message:"user created",user})
+    res.json({ message: "user created", user });
+  } catch (error) {
+    res.json({
+      msg: "error at creating the user",
+      error,
+    });
+    console.log(error);
+  }
+});
 
+// userlogin
 
-    } catch (error) {
-        res.json({
-            msg:"error at creating the user",
-            error
-        });
-        console.log(error);
+app.post("/login/user", async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    const user = await User.find({ email });
+
+    // if(!user){
+    if (user.length === 0) {
+      return res.json({
+        msg: "User not find please register first",
+      });
     }
 
-})
+    const firstUser = user[0];
+    if (firstUser.password == password) {
+      return res.json({
+        msg: "login susscess",
+        user,
+      });
+    } else {
+      return res.json({
+        msg: "Invalid Credentials ",
+        success: false,
+      });
+    }
+
+    console.log("User");
+    console.log(user);
+  } catch (error) {
+    console.log(error);
+    res.json({
+      msg: "Error at login",
+      error,
+    });
+  }
+});
 
 app.listen(PORT, () => {
-    console.log(`Server started on port ${PORT}`);
+  console.log(`Server started on port ${PORT}`);
 });

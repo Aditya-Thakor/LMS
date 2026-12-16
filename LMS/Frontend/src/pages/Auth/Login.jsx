@@ -26,7 +26,7 @@ export default function Login() {
   const navigate = useNavigate();
   const [error, setError] = useState("");
 
-  const handleLogin = (e) => {
+  const handleLogin = async(e) => {
     e.preventDefault();
     setError("");
 
@@ -53,15 +53,17 @@ export default function Login() {
 
     try {
       
-      fetch("",{
+     await fetch("http://localhost:5000/login/user",{
         method:"post",
         headers:{'content-type':'application/json'},
         body:JSON.stringify(userData)
-      })
+      }).then(res=>res.json()).then(data=>{
+        // task : if login success then move to user side/tupiq..
+        console.log(data);        
+      });
 
     } catch (error) {
       console.log(error);
-      
     }
     
 
