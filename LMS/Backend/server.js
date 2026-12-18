@@ -3,8 +3,10 @@ const cors = require("cors");
 const connectDb = require("./config/db.config");
 const env = require("dotenv");
 const User = require("./models/user.model");
+const jwt = require('jsonwebtoken');
 env.config();
 const app = express();
+
 
 app.use(cors());
 app.use(express.json());
@@ -48,9 +50,16 @@ app.post("/login/user", async (req, res) => {
 
     const firstUser = user[0];
     if (firstUser.password == password) {
-      return res.json({
+
+      // create a token
+      // let token = 'cdwfwefweewrf5t435435sff43' ;
+
+      const token = jwt.sign({username:firstUser.username},"tupiq_LMS-27-x",{expiresIn:'1d'});
+
+      return res.status(200).json({
         msg: "login susscess",
-        user,
+        firstUser,
+        JWT:token
       });
     } else {
       return res.json({
