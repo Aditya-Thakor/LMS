@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
@@ -9,90 +10,112 @@ const fields = [
     label: "First name",
     type: "text",
     placeholder: "Enter your first name",
-    autoComplete: "given-name",
     required: true,
     minLength: 2,
+    autoComplete: "given-name",
   },
   {
     name: "lastName",
     label: "Last name",
     type: "text",
     placeholder: "Enter your last name",
-    autoComplete: "family-name",
     required: true,
     minLength: 2,
+    autoComplete: "family-name",
   },
   {
     name: "email",
     label: "Email address",
     type: "email",
     placeholder: "Enter your email address",
-    autoComplete: "email",
     required: true,
+    autoComplete: "email",
   },
   {
     name: "password",
     label: "Password",
     type: "password",
-    placeholder: "Create a password (minimum 8 characters)",
-    autoComplete: "new-password",
-    minLength: 8,
+    placeholder: "Minimum 8 characters",
     required: true,
+    minLength: 8,
+    autoComplete: "new-password",
   },
 ];
 
 export default function Register() {
-  const { login } = useAuth();
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleRegister = async (e) => {
     e.preventDefault();
+
     setError("");
-
-    const data = Object.fromEntries(
-      new FormData(e.currentTarget)
-    );
-
-    const firstName = data.firstName.trim();
-    const lastName = data.lastName.trim();
-    const email = data.email.trim().toLowerCase();
-    const password = data.password;
-
-    if (!firstName || !lastName || !email || !password) {
-      setError("Please fill in all required fields.");
-      return;
-    }
-
-    if (password.length < 8) {
-      setError("Password must contain at least 8 characters.");
-      return;
-    }
+    setLoading(true);
 
     try {
-      setLoading(true);
+      const data = Object.fromEntries(
+        new FormData(e.currentTarget)
+      );
 
-      const response = await fetch("http://localhost:5000/create/user", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          username: `${firstName}_${lastName}`,
-          email,
-          password,
-        }),
-      });
-      const result = await response.json();
+      const firstName = data.firstName.trim();
+      const lastName = data.lastName.trim();
+      const email = data.email.trim().toLowerCase();
+      const password = data.password;
 
-      if (!response.ok || !result.user) {
-        throw new Error(result.message || "Registration failed.");
+      // Validate form
+      if (!firstName || !lastName || !email || !password) {
+        setError("Please fill in all required fields.");
+        return;
       }
 
-      login(result.user);
+      if (password.length < 8) {
+        setError("Password must contain at least 8 characters.");
+        return;
+      }
+
+      // Registration API
+      const response = await fetch(
+        "http://localhost:5000/create/user",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            username: `${firstName} ${lastName}`,
+            email,
+            password,
+          }),
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          result.error ||
+          result.msg ||
+          result.message ||
+          "Registration failed."
+        );
+      }
+
+      // Check user and JWT token
+      if (!result.user || !result.JWT) {
+        throw new Error("Invalid server response.");
+      }
+
+      // Save user and token
+      login(result.user, result.JWT);
+
+      // Navigate to student dashboard
       navigate("/student", { replace: true });
+
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Unable to create account.");
     } finally {
       setLoading(false);
     }
@@ -100,16 +123,16 @@ export default function Register() {
 
   return (
     <Input
-        error={error}
-        title="Create your TUPIQ account"
-        subtitle="Welcome! Fill in your details to get started."
-        fields={fields}
-        loading={loading}
-        buttonText={loading ? "Creating Account..." : "Create Account"}
-        footerText="Already have an account?"
-        linkText="Sign in"
-        linkTo="/login"
-        onSubmit={handleRegister}
-      />
+      error={error}
+      title="Create your TUPIQ account"
+      subtitle="Welcome! Fill in your details to get started."
+      fields={fields}
+      loading={loading}
+      buttonText={loading ? "Creating Account..." : "Create Account"}
+      footerText="Already have an account?"
+      linkText="Sign in"
+      linkTo="/login"
+      onSubmit={handleRegister}
+    />
   );
 }

@@ -69,18 +69,7 @@ export default function Input({
 
         <section className="mx-auto w-full max-w-[535px] rounded-[24px] border border-gray-200 bg-white p-7 sm:p-10">
 
-          <Link
-            to="/"
-            className="mb-7 flex items-center justify-center gap-2 lg:hidden"
-          >
-            <span className="grid h-10 w-10 place-items-center rounded-lg bg-black text-primary">
-              <i className="fa-solid fa-graduation-cap" />
-            </span>
-
-            <span className="text-2xl font-bold text-black">
-              TUP<span className="text-primary">IQ</span>
-            </span>
-          </Link>
+          
 
           <div className="text-center">
 
