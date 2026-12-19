@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import CourseCard from "@/components/CourseCard";
 import { courses } from "@/data/courses";
@@ -18,16 +18,6 @@ export default function Courses() {
   const [category, setCategory] = useState(
     searchParams.get("category") || "All"
   );
-
-  useEffect(() => {
-    setSearch(searchParams.get("search") || "");
-
-    const urlCategory = searchParams.get("category") || "All";
-
-    setCategory(
-      categories.includes(urlCategory) ? urlCategory : "All"
-    );
-  }, [searchParams]);
 
   const updateFilters = (newSearch, newCategory) => {
     const params = {};

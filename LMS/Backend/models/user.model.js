@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 
 
 const userSchema  = new mongoose.Schema({
+<<<<<<< HEAD
     // username:String,
     // email:String,
     // password:String
@@ -28,6 +29,12 @@ const userSchema  = new mongoose.Schema({
 
 
 );
+=======
+    username:String,
+    email:String,
+    password:String
+}, { timestamps: true });
+>>>>>>> ee07eb6 (Update login, registration, and authentication functionality)
 
 const User = mongoose.model("User",userSchema);
 

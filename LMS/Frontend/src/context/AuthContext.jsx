@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useMemo,
   useState,
@@ -7,6 +8,8 @@ import {
 import { useNavigate } from "react-router-dom";
 
 const STORAGE_KEY = "learnhub_user";
+const TOKEN_KEY = "learnhub_token";
+
 const AuthContext = createContext(null);
 
 const getStoredUser = () => {
@@ -24,20 +27,37 @@ export function AuthProvider({ children }) {
 
   const [query, setQuery] = useState("");
   const [user, setUser] = useState(getStoredUser);
+  const [token, setToken] = useState(
+    () => localStorage.getItem(TOKEN_KEY) || ""
+  );
 
-  const login = (userData = { name: "Learner" }) => {
+  // Login
+  const login = useCallback((userData, authToken) => {
+    if (!userData || !authToken) {
+      throw new Error("User data and authentication token are required.");
+    }
+
     localStorage.setItem(STORAGE_KEY, JSON.stringify(userData));
+    localStorage.setItem(TOKEN_KEY, authToken);
+
     setUser(userData);
-  };
+    setToken(authToken);
+  }, []);
 
-  const logout = () => {
+  // Logout
+  const logout = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY);
-    setUser(null);
-    setQuery("");
-    navigate("/login", { replace: true });
-  };
+    localStorage.removeItem(TOKEN_KEY);
 
-  const submitSearch = () => {
+    setUser(null);
+    setToken("");
+    setQuery("");
+
+    navigate("/login", { replace: true });
+  }, [navigate]);
+
+  // Course Search
+  const submitSearch = useCallback(() => {
     const searchQuery = query.trim();
 
     if (searchQuery) {
@@ -45,19 +65,21 @@ export function AuthProvider({ children }) {
     } else {
       navigate("/courses");
     }
-  };
+  }, [query, navigate]);
 
+  // Context Values
   const value = useMemo(
     () => ({
       query,
       setQuery,
       submitSearch,
       user,
+      token,
       login,
       logout,
-      isAuthenticated: Boolean(user),
+      isAuthenticated: Boolean(user && token),
     }),
-    [query, user]
+    [query, user, token, login, logout, submitSearch]
   );
 
   return (
@@ -67,6 +89,8 @@ export function AuthProvider({ children }) {
   );
 }
 
+// This hook belongs with AuthProvider so consumers share the same context module.
+// eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const context = useContext(AuthContext);
 
