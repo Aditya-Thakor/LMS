@@ -59,7 +59,9 @@ export default function Login() {
         body:JSON.stringify(userData)
       }).then(res=>res.json()).then(data=>{
         // task : if login success then move to user side/tupiq..
-        console.log(data);        
+        // console.log(data); 
+        navigate('/student');
+        localStorage.setItem("JWT",data.JWT);       
       });
 
     } catch (error) {

@@ -1,5 +1,5 @@
 import { courseImages } from "../assets";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -86,6 +86,19 @@ export default function StudentP() {
   const completedCourses = courses.filter(
     (course) => Number(course.progress) >= 100
   );
+  const token= localStorage.getItem("JWT");
+  useEffect(()=>{
+  
+      if(token){
+  
+        fetch("http://localhost:5000/auth/user",{
+          headers:{Authorization:`Bearer ${token}`}
+        }).then(res=>res.json()).then(data=>{
+          console.log(data);          
+        })
+      }
+  
+    },[]);
 
   const averageProgress =
     courses.length > 0
