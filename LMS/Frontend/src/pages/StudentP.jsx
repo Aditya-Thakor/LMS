@@ -98,7 +98,7 @@ export default function StudentP() {
         })
       }
   
-    },[]);
+    },[token]);
 
   const averageProgress =
     courses.length > 0

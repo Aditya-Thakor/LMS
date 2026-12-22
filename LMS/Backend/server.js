@@ -34,7 +34,7 @@ app.post("/create/user", async (req, res) => {
 
 // userlogin
 
-app.post("/login/user", async (req, res) => {
+app.get("/login/user", async (req, res) => {
   try {
     const { email, password } = req.body;
 
@@ -86,17 +86,45 @@ app.post("/login/user", async (req, res) => {
 });
 
 // auth
-app.post("/auth/user",async(req,res)=>{
+app.get("/auth/user",async(req,res)=>{
 console.log("auth hits");
 
-let hdr = req.headers.authorization.split(" "); 
-console.log(hdr);//[Bearer,token];
+let token = req.headers.authorization.split(" ")[1]; 
+// console.log(hdr);//[Bearer,token];
 
-const user= jwt.verify(hdr[1],'tupiq_LMS-27-x');
+try {
+  
+  if(token){
+    
+    let data = jwt.verify(token,'tupiq_LMS-27-x');
 
-if(user){
-  res.status(200).json(user);
+
+    res.json({
+      msg:"token verified and here is the result",
+      data
+    })
+
+  }else{
+
+    res.json({
+      message:"didnt get the token"
+    })
+
+  }
+
+
+} catch (error) {
+  res.status(500).json({
+    message:"Err at Authentication",
+    error
+  })
 }
+
+// const user= jwt.verify(hdr[1],'tupiq_LMS-27-x');
+
+// if(user){
+//   res.status(200).json(user);
+// }
 
 })
 
