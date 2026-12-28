@@ -4,6 +4,7 @@ const connectDb = require("./config/db.config");
 const env = require("dotenv");
 const User = require("./models/user.model");
 const jwt = require("jsonwebtoken");
+const bcrypt = require('bcrypt');
 env.config();
 const app = express();
 
@@ -18,10 +19,15 @@ app.post("/create/user", async (req, res) => {
 
     //  const user= await User.create(req.body);
     //  const user= await User.create({username,email,password});
-    const user = new User({ username, email, password });
+    
+    const bpassword= await bcrypt.hash(password,10);
+
+    const user = new User({ username, email, password:bpassword });
 
     await user.save();
-
+    console.log("Crypted User:::");
+    console.log(user);
+    
     res.json({ message: "user created", user });
   } catch (error) {
     res.json({
@@ -34,10 +40,13 @@ app.post("/create/user", async (req, res) => {
 
 // userlogin
 
-app.get("/login/user", async (req, res) => {
+app.post("/login/user", async (req, res) => {
   try {
     const { email, password } = req.body;
 
+    console.log(email);
+    console.log(password);
+    
     const user = await User.find({ email });
 
     // if(!user){
@@ -48,7 +57,13 @@ app.get("/login/user", async (req, res) => {
     }
 
     const firstUser = user[0];
-    if (firstUser.password == password) {
+
+    const passCheck = await bcrypt.compare(password,firstUser.password);
+ console.log("Pass Check");
+ console.log(passCheck);
+ 
+    if (passCheck) {
+    // if (firstUser.password == password) {
       // create a token
       // let token = 'cdwfwefweewrf5t435435sff43' ;
 
@@ -69,7 +84,7 @@ app.get("/login/user", async (req, res) => {
       });
     } else {
       return res.json({
-        msg: "Invalid Credentials ",
+        msg: "Invalid Credentials(Password) ",
         success: false,
       });
     }
