@@ -1,4 +1,3 @@
-
 const express = require("express");
 const cors = require("cors");
 const connectDb = require("./config/db.config");
@@ -10,64 +9,73 @@ const bcrypt = require("bcrypt");
 env.config();
 
 const app = express();
+const PORT = 5000;
 
-// Middleware
+if (!process.env.JWT_SECRET) {
+  throw new Error("JWT_SECRET is missing in .env file");
+}
+
 app.use(cors());
 app.use(express.json());
 
-// Database Connection
-connectDb();
-
-const PORT = 5000;
-
-// Generate JWT Token
 const generateToken = (user) => {
   return jwt.sign(
-    { username: user.username },
+    {
+      userId: user._id,
+      username: user.username,
+      email: user.email,
+    },
     process.env.JWT_SECRET,
     { expiresIn: "1d" }
   );
 };
 
-// User Registration API
 app.post("/create/user", async (req, res) => {
   try {
     const { username, email, password } = req.body;
 
-    // Validate required fields
     if (!username || !email || !password) {
       return res.status(400).json({
-        msg: "Please fill in all required fields.",
+        success: false,
+        message: "Please fill in all required fields.",
       });
     }
 
-    // Check existing user
-    const existingUser = await User.findOne({ email });
+    if (password.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must contain at least 8 characters.",
+      });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const existingUser = await User.findOne({
+      email: normalizedEmail,
+    });
 
     if (existingUser) {
       return res.status(409).json({
-        msg: "Email already registered.",
+        success: false,
+        message: "Email already registered.",
       });
     }
 
-    // Hash password
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Create new user
     const user = new User({
-      username,
-      email,
+      username: username.trim(),
+      email: normalizedEmail,
       password: hashedPassword,
     });
 
     await user.save();
 
-    // Generate JWT Token
     const token = generateToken(user);
 
     return res.status(201).json({
-      message: "User created successfully",
       success: true,
+      message: "User created successfully.",
       user: {
         _id: user._id,
         username: user.username,
@@ -77,75 +85,131 @@ app.post("/create/user", async (req, res) => {
     });
 
   } catch (error) {
-    console.log(error);
+    console.error("Registration Error:", error);
 
     return res.status(500).json({
-      msg: "Error at creating the user",
-      error: error.message,
+      success: false,
+      message: "Error at creating the user.",
     });
   }
 });
 
-// User Login API
 app.post("/login/user", async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    // Validate fields
     if (!email || !password) {
       return res.status(400).json({
-        msg: "Email and password are required.",
-      });
-    }
-
-    // Find user
-    const firstUser = await User.findOne({ email });
-
-    if (!firstUser) {
-      return res.status(404).json({
-        msg: "User not found. Please register first",
         success: false,
+        message: "Email and password are required.",
       });
     }
 
-    // Compare password
-    const isPasswordValid = await bcrypt.compare(
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const user = await User.findOne({
+      email: normalizedEmail,
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found. Please register first.",
+      });
+    }
+
+    const passCheck = await bcrypt.compare(
       password,
-      firstUser.password
+      user.password
     );
 
-    if (!isPasswordValid) {
+    if (!passCheck) {
       return res.status(401).json({
-        msg: "Invalid Credentials",
         success: false,
+        message: "Invalid credentials.",
       });
     }
-
-    // Generate JWT Token
-    const token = generateToken(firstUser);
+    const token = generateToken(user);
 
     return res.status(200).json({
-      msg: "Login successful",
       success: true,
+      message: "Login successful.",
       user: {
-        _id: firstUser._id,
-        username: firstUser.username,
-        email: firstUser.email,
+        _id: user._id,
+        username: user.username,
+        email: user.email,
       },
       JWT: token,
     });
 
   } catch (error) {
-    console.log(error);
+    console.error("Login Error:", error);
 
     return res.status(500).json({
-      msg: "Error at login",
-      error: error.message,
+      success: false,
+      message: "Error at login.",
     });
   }
 });
 
-// Start Server
-app.listen(PORT, () => {
-  console.log(`Server started on port ${PORT}`);
+app.get("/auth/user", async (req, res) => {
+  try {
+    console.log("Auth API Called");
+
+    const authHeader = req.headers.authorization;
+
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return res.status(401).json({
+        success: false,
+        message: "Token not provided.",
+      });
+    }
+
+    const token = authHeader.split(" ")[1];
+
+    const decoded = jwt.verify(
+      token,
+      process.env.JWT_SECRET
+    );
+
+    const user = await User.findById(decoded.userId).select(
+      "-password"
+    );
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Token verified successfully.",
+      user,
+    });
+
+  } catch (error) {
+    console.error("Authentication Error:", error);
+
+    return res.status(401).json({
+      success: false,
+      message: "Invalid or expired token.",
+    });
+  }
 });
+
+const startServer = async () => {
+  try {
+    await connectDb();
+
+    app.listen(PORT, () => {
+      console.log(`Server started on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Database Connection Error:", error);
+    process.exit(1);
+  }
+};
+
+startServer();

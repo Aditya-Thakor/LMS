@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
@@ -10,41 +9,41 @@ const fields = [
     label: "First name",
     type: "text",
     placeholder: "Enter your first name",
+    autoComplete: "given-name",
     required: true,
     minLength: 2,
-    autoComplete: "given-name",
   },
   {
     name: "lastName",
     label: "Last name",
     type: "text",
     placeholder: "Enter your last name",
+    autoComplete: "family-name",
     required: true,
     minLength: 2,
-    autoComplete: "family-name",
   },
   {
     name: "email",
     label: "Email address",
     type: "email",
     placeholder: "Enter your email address",
-    required: true,
     autoComplete: "email",
+    required: true,
   },
   {
     name: "password",
     label: "Password",
     type: "password",
-    placeholder: "Minimum 8 characters",
-    required: true,
-    minLength: 8,
+    placeholder: "Create a password (minimum 8 characters)",
     autoComplete: "new-password",
+    minLength: 8,
+    required: true,
   },
 ];
 
 export default function Register() {
-  const navigate = useNavigate();
   const { login } = useAuth();
+  const navigate = useNavigate();
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -55,28 +54,41 @@ export default function Register() {
     setError("");
     setLoading(true);
 
+    const data = Object.fromEntries(
+      new FormData(e.currentTarget)
+    );
+
+    const firstName = data.firstName.trim();
+    const lastName = data.lastName.trim();
+    const email = data.email.trim().toLowerCase();
+    const password = data.password;
+
+    if (!firstName || !lastName || !email || !password) {
+      setError("Please fill in all required fields.");
+      setLoading(false);
+      return;
+    }
+
+    if (firstName.length < 2 || lastName.length < 2) {
+      setError("First name and last name must contain at least 2 characters.");
+      setLoading(false);
+      return;
+    }
+
+    if (password.length < 8) {
+      setError("Password must contain at least 8 characters.");
+      setLoading(false);
+      return;
+    }
+
+    const userData = {
+      username: `${firstName} ${lastName}`,
+      email,
+      password,
+    };
+
     try {
-      const data = Object.fromEntries(
-        new FormData(e.currentTarget)
-      );
-
-      const firstName = data.firstName.trim();
-      const lastName = data.lastName.trim();
-      const email = data.email.trim().toLowerCase();
-      const password = data.password;
-
-      // Validate form
-      if (!firstName || !lastName || !email || !password) {
-        setError("Please fill in all required fields.");
-        return;
-      }
-
-      if (password.length < 8) {
-        setError("Password must contain at least 8 characters.");
-        return;
-      }
-
-      // Registration API
+     
       const response = await fetch(
         "http://localhost:5000/create/user",
         {
@@ -84,11 +96,7 @@ export default function Register() {
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({
-            username: `${firstName} ${lastName}`,
-            email,
-            password,
-          }),
+          body: JSON.stringify(userData),
         }
       );
 
@@ -96,26 +104,27 @@ export default function Register() {
 
       if (!response.ok) {
         throw new Error(
-          result.error ||
-          result.msg ||
           result.message ||
+          result.msg ||
+          result.error ||
           "Registration failed."
         );
       }
 
-      // Check user and JWT token
       if (!result.user || !result.JWT) {
         throw new Error("Invalid server response.");
       }
 
-      // Save user and token
       login(result.user, result.JWT);
 
-      // Navigate to student dashboard
       navigate("/student", { replace: true });
 
     } catch (err) {
-      setError(err.message || "Unable to create account.");
+      console.error("Registration Error:", err);
+
+      setError(
+        err.message || "Unable to create account."
+      );
     } finally {
       setLoading(false);
     }

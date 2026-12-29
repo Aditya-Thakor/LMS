@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
@@ -26,6 +25,7 @@ const fields = [
 
 export default function Login() {
   const { login } = useAuth();
+
   const navigate = useNavigate();
 
   const [error, setError] = useState("");
@@ -37,22 +37,25 @@ export default function Login() {
     setError("");
     setLoading(true);
 
+    const formData = Object.fromEntries(
+      new FormData(e.currentTarget)
+    );
+
+    const email = formData.email.trim().toLowerCase();
+    const password = formData.password;
+
+    if (!email || !password) {
+      setError("Please enter your email and password.");
+      setLoading(false);
+      return;
+    }
+
+    const userData = {
+      email,
+      password,
+    };
+
     try {
-      // Get form data
-      const data = Object.fromEntries(
-        new FormData(e.currentTarget)
-      );
-
-      const email = data.email.trim().toLowerCase();
-      const password = data.password;
-
-      // Validate input
-      if (!email || !password) {
-        setError("Please enter your email and password.");
-        return;
-      }
-
-      // API request
       const response = await fetch(
         "http://localhost:5000/login/user",
         {
@@ -60,38 +63,32 @@ export default function Login() {
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({
-            email,
-            password,
-          }),
+          body: JSON.stringify(userData),
         }
       );
 
-      const result = await response.json();
+      const data = await response.json();
 
-      // Check API response
       if (!response.ok) {
         throw new Error(
-          result.msg || "Login failed."
+          data.message || data.msg || "Login failed."
         );
       }
 
-      // Check user and JWT token
-      if (!result.firstUser || !result.JWT) {
+      if (!data.user || !data.JWT) {
         throw new Error("Invalid server response.");
       }
 
-      // Save user and token in AuthContext
-      login(result.firstUser, result.JWT);
+      login(data.user, data.JWT);
 
-      // Navigate to student dashboard
       navigate("/student", { replace: true });
 
     } catch (error) {
+      console.error("Login Error:", error);
+
       setError(
         error.message || "An error occurred during login."
       );
-
     } finally {
       setLoading(false);
     }

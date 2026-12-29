@@ -1,8 +1,9 @@
+
 import { courseImages } from "../assets";
-import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useEffect, useRef, useState } from "react";
 
 import {
   faUser,
@@ -84,13 +85,50 @@ export default function StudentP() {
   const courses = sCourses;
 
   const completedCourses = courses.filter(
-    (course) => Number(course.progress) >= 100
+    (course) => getProgress(course) === 100
   );
+
+  // JWT Token
+  const token = localStorage.getItem("JWT");
+
+  // Verify logged-in user with backend
+  useEffect(() => {
+    const verifyUser = async () => {
+      if (!token) {
+        console.log("JWT token not found.");
+        return;
+      }
+
+      try {
+        const response = await fetch("http://localhost:5000/auth/user", {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "User verification failed");
+        }
+
+        console.log("Verified User:", data);
+      } catch (error) {
+        console.error("User verification error:", error.message);
+      }
+    };
+
+    verifyUser();
+  }, [token]);
 
   const averageProgress =
     courses.length > 0
       ? Math.round(
-          courses.reduce((total, course) => total + getProgress(course), 0) / courses.length
+          courses.reduce(
+            (total, course) => total + getProgress(course),
+            0
+          ) / courses.length
         )
       : 0;
 
@@ -209,7 +247,7 @@ export default function StudentP() {
 
   const renderProfile = () => (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-gray-200 bg-white overflow-hidden">
+      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
         <div className="bg-black px-6 py-8 text-white sm:px-8">
           <div className="flex flex-col items-center gap-5 sm:flex-row">
             <div className="relative">
@@ -249,9 +287,7 @@ export default function StudentP() {
                 Student Account
               </p>
 
-              <h2 className="text-2xl font-bold">
-                {student.name}
-              </h2>
+              <h2 className="text-2xl font-bold">{student.name}</h2>
 
               <p className="mt-1 text-sm text-white/70">
                 {student.email}
@@ -275,7 +311,7 @@ export default function StudentP() {
             <button
               type="button"
               onClick={() => setEditing(true)}
-              className="bg-primary font-semibold text-white transition hover:bg-primary-dark flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm"
+              className="flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-dark"
             >
               <FontAwesomeIcon icon={faPenToSquare} />
               Edit Profile
@@ -393,7 +429,7 @@ export default function StudentP() {
             <div className="flex flex-wrap gap-3">
               <button
                 type="submit"
-                className="bg-primary font-semibold text-white transition hover:bg-primary-dark flex items-center gap-2 rounded-xl px-6 py-3 text-sm"
+                className="flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white transition hover:bg-primary-dark"
               >
                 <FontAwesomeIcon icon={faFloppyDisk} />
                 Save Changes
@@ -417,9 +453,7 @@ export default function StudentP() {
   const renderCourses = () => (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-black">
-          My Courses
-        </h2>
+        <h2 className="text-2xl font-bold text-black">My Courses</h2>
 
         <p className="mt-2 text-sm text-gray-600">
           Continue learning and track your course progress.
@@ -443,7 +477,7 @@ export default function StudentP() {
 
           <Link
             to="/courses"
-            className="bg-primary font-semibold text-white transition hover:bg-primary-dark mt-5 inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white transition hover:bg-primary-dark"
           >
             <FontAwesomeIcon icon={faMagnifyingGlass} />
             Browse Courses
@@ -457,7 +491,7 @@ export default function StudentP() {
             return (
               <div
                 key={course.id}
-                className="rounded-2xl border border-gray-200 bg-white overflow-hidden transition"
+                className="overflow-hidden rounded-2xl border border-gray-200 bg-white transition"
               >
                 <div className="h-44 overflow-hidden bg-primary/10">
                   {course.image ? (
@@ -523,7 +557,7 @@ export default function StudentP() {
                   ) : (
                     <Link
                       to={`/learn/${course.id}`}
-                      className="bg-primary font-semibold text-white transition hover:bg-primary-dark mt-5 flex items-center justify-center gap-2 rounded-xl py-3 text-sm"
+                      className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-primary py-3 text-sm font-semibold text-white transition hover:bg-primary-dark"
                     >
                       Continue Learning
                       <FontAwesomeIcon
@@ -573,7 +607,7 @@ export default function StudentP() {
           {completedCourses.map((course) => (
             <div
               key={course.id}
-              className="rounded-2xl border border-gray-200 bg-white border-t-4 border-t-primary p-6"
+              className="rounded-2xl border border-gray-200 border-t-4 border-t-primary bg-white p-6"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -597,9 +631,7 @@ export default function StudentP() {
               </div>
 
               <div className="mt-5 border-t border-gray-200 pt-4">
-                <p className="text-sm text-gray-600">
-                  Awarded to
-                </p>
+                <p className="text-sm text-gray-600">Awarded to</p>
 
                 <p className="mt-1 font-semibold text-black">
                   {student.name}
@@ -624,17 +656,13 @@ export default function StudentP() {
         </p>
       </div>
 
-      <div className="rounded-2xl border border-gray-200 bg-white divide-y divide-gray-200">
+      <div className="divide-y divide-gray-200 rounded-2xl border border-gray-200 bg-white">
         <div className="p-6">
-          <h3 className="font-bold text-black">
-            Account Information
-          </h3>
+          <h3 className="font-bold text-black">Account Information</h3>
 
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div>
-              <p className="text-xs text-gray-600">
-                Email Address
-              </p>
+              <p className="text-xs text-gray-600">Email Address</p>
 
               <p className="mt-1 font-medium text-black">
                 {student.email}
@@ -642,9 +670,7 @@ export default function StudentP() {
             </div>
 
             <div>
-              <p className="text-xs text-gray-600">
-                Account Role
-              </p>
+              <p className="text-xs text-gray-600">Account Role</p>
 
               <p className="mt-1 font-medium capitalize text-black">
                 {user?.role || "Student"}
@@ -654,9 +680,7 @@ export default function StudentP() {
         </div>
 
         <div className="p-6">
-          <h3 className="font-bold text-black">
-            Profile Management
-          </h3>
+          <h3 className="font-bold text-black">Profile Management</h3>
 
           <p className="mt-2 text-sm text-gray-600">
             Update your name, phone number, location and profile photo.
@@ -665,16 +689,14 @@ export default function StudentP() {
           <button
             type="button"
             onClick={() => changeTab("Profile")}
-            className="bg-primary font-semibold text-white transition hover:bg-primary-dark mt-4 rounded-xl px-5 py-3 text-sm"
+            className="mt-4 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white transition hover:bg-primary-dark"
           >
             Manage Profile
           </button>
         </div>
 
         <div className="p-6">
-          <h3 className="font-bold text-black">
-            Account Access
-          </h3>
+          <h3 className="font-bold text-black">Account Access</h3>
 
           <p className="mt-2 text-sm text-gray-600">
             Sign out from your student account.
@@ -778,12 +800,14 @@ export default function StudentP() {
                 key={item.name}
                 type="button"
                 onClick={() => changeTab(item.name)}
-                aria-current={activeTab === item.name ? "page" : undefined}
+                aria-current={
+                  activeTab === item.name ? "page" : undefined
+                }
                 className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-semibold transition ${
- activeTab === item.name
- ? "bg-primary text-white"
- : "text-white/75 hover:bg-white/10 hover:text-white"
- }`}
+                  activeTab === item.name
+                    ? "bg-primary text-white"
+                    : "text-white/75 hover:bg-white/10 hover:text-white"
+                }`}
               >
                 <FontAwesomeIcon icon={item.icon} className="w-5" />
                 {item.name}
@@ -875,10 +899,10 @@ export default function StudentP() {
                 type="button"
                 onClick={() => changeTab(item.name)}
                 className={`flex shrink-0 items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${
- activeTab === item.name
- ? "bg-black text-white"
- : "border border-gray-200 bg-white text-gray-600"
- }`}
+                  activeTab === item.name
+                    ? "bg-black text-white"
+                    : "border border-gray-200 bg-white text-gray-600"
+                }`}
               >
                 <FontAwesomeIcon icon={item.icon} />
                 {item.name}
@@ -890,12 +914,12 @@ export default function StudentP() {
             <div
               role="status"
               className={`mb-6 flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium ${
- messageType === "error"
- ? "border-red-200 bg-red-50 text-red-700"
- : messageType === "info"
- ? "border-blue-200 bg-blue-50 text-blue-700"
- : "border-green-200 bg-green-50 text-green-700"
- }`}
+                messageType === "error"
+                  ? "border-red-200 bg-red-50 text-red-700"
+                  : messageType === "info"
+                    ? "border-blue-200 bg-blue-50 text-blue-700"
+                    : "border-green-200 bg-green-50 text-green-700"
+              }`}
             >
               <span>{message}</span>
 
