@@ -50,7 +50,9 @@ export default function Register() {
 
   const handleRegister = async (e) => {
     e.preventDefault();
+
     setError("");
+    setLoading(true);
 
     const data = Object.fromEntries(
       new FormData(e.currentTarget)
@@ -63,36 +65,66 @@ export default function Register() {
 
     if (!firstName || !lastName || !email || !password) {
       setError("Please fill in all required fields.");
+      setLoading(false);
+      return;
+    }
+
+    if (firstName.length < 2 || lastName.length < 2) {
+      setError("First name and last name must contain at least 2 characters.");
+      setLoading(false);
       return;
     }
 
     if (password.length < 8) {
       setError("Password must contain at least 8 characters.");
+      setLoading(false);
       return;
     }
 
-    try {
-      setLoading(true);
+    const userData = {
+      username: `${firstName} ${lastName}`,
+      email,
+      password,
+    };
 
-      const response = await fetch("http://localhost:5000/create/user", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          username: `${firstName}_${lastName}`,
-          email,
-          password,
-        }),
-      });
+    try {
+     
+      const response = await fetch(
+        "http://localhost:5000/create/user",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(userData),
+        }
+      );
+
       const result = await response.json();
 
-      if (!response.ok || !result.user) {
-        throw new Error(result.message || "Registration failed.");
+      if (!response.ok) {
+        throw new Error(
+          result.message ||
+          result.msg ||
+          result.error ||
+          "Registration failed."
+        );
       }
 
-      login(result.user);
+      if (!result.user || !result.JWT) {
+        throw new Error("Invalid server response.");
+      }
+
+      login(result.user, result.JWT);
+
       navigate("/student", { replace: true });
+
     } catch (err) {
-      setError(err.message);
+      console.error("Registration Error:", err);
+
+      setError(
+        err.message || "Unable to create account."
+      );
     } finally {
       setLoading(false);
     }
@@ -100,16 +132,16 @@ export default function Register() {
 
   return (
     <Input
-        error={error}
-        title="Create your TUPIQ account"
-        subtitle="Welcome! Fill in your details to get started."
-        fields={fields}
-        loading={loading}
-        buttonText={loading ? "Creating Account..." : "Create Account"}
-        footerText="Already have an account?"
-        linkText="Sign in"
-        linkTo="/login"
-        onSubmit={handleRegister}
-      />
+      error={error}
+      title="Create your TUPIQ account"
+      subtitle="Welcome! Fill in your details to get started."
+      fields={fields}
+      loading={loading}
+      buttonText={loading ? "Creating Account..." : "Create Account"}
+      footerText="Already have an account?"
+      linkText="Sign in"
+      linkTo="/login"
+      onSubmit={handleRegister}
+    />
   );
 }

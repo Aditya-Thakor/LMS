@@ -4,145 +4,212 @@ const connectDb = require("./config/db.config");
 const env = require("dotenv");
 const User = require("./models/user.model");
 const jwt = require("jsonwebtoken");
-const bcrypt = require('bcrypt');
+const bcrypt = require("bcrypt");
+
 env.config();
+
 const app = express();
+const PORT = 5000;
+
+if (!process.env.JWT_SECRET) {
+  throw new Error("JWT_SECRET is missing in .env file");
+}
 
 app.use(cors());
 app.use(express.json());
-connectDb();
-const PORT = 5000;
+
+const generateToken = (user) => {
+  return jwt.sign(
+    {
+      userId: user._id,
+      username: user.username,
+      email: user.email,
+    },
+    process.env.JWT_SECRET,
+    { expiresIn: "1d" }
+  );
+};
 
 app.post("/create/user", async (req, res) => {
   try {
     const { username, email, password } = req.body;
 
-    //  const user= await User.create(req.body);
-    //  const user= await User.create({username,email,password});
-    
-    const bpassword= await bcrypt.hash(password,10);
+    if (!username || !email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Please fill in all required fields.",
+      });
+    }
+
+    if (password.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must contain at least 8 characters.",
+      });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const existingUser = await User.findOne({
+      email: normalizedEmail,
+    });
+
+    if (existingUser) {
+      return res.status(409).json({
+        success: false,
+        message: "Email already registered.",
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const user = new User({
+      username: username.trim(),
+      email: normalizedEmail,
+      password: hashedPassword,
+    });
 
     const user = new User({ username, email, password:bpassword });
 
-    await user.save();
-    console.log("Crypted User:::");
-    console.log(user);
-    
-    res.json({ message: "user created", user });
-  } catch (error) {
-    res.json({
-      msg: "error at creating the user",
-      error,
+    const token = generateToken(user);
+
+    return res.status(201).json({
+      success: true,
+      message: "User created successfully.",
+      user: {
+        _id: user._id,
+        username: user.username,
+        email: user.email,
+      },
+      JWT: token,
     });
-    console.log(error);
+
+  } catch (error) {
+    console.error("Registration Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Error at creating the user.",
+    });
   }
 });
-
-// userlogin
 
 app.post("/login/user", async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    console.log(email);
-    console.log(password);
-    
-    const user = await User.find({ email });
-
-    // if(!user){
-    if (user.length === 0) {
-      return res.json({
-        msg: "User not find please register first",
-      });
-    }
-
-    const firstUser = user[0];
-
-    const passCheck = await bcrypt.compare(password,firstUser.password);
- console.log("Pass Check");
- console.log(passCheck);
- 
-    if (passCheck) {
-    // if (firstUser.password == password) {
-      // create a token
-      // let token = 'cdwfwefweewrf5t435435sff43' ;
-
-      const token = jwt.sign(
-        {
-          username: firstUser.username,
-          email: firstUser.email,
-          password: firstUser.password,
-        },
-        "tupiq_LMS-27-x",
-        { expiresIn: "1d" },
-      );
-
-      return res.status(200).json({
-        msg: "login susscess",
-        firstUser,
-        JWT: token,
-      });
-    } else {
-      return res.json({
-        msg: "Invalid Credentials(Password) ",
+    if (!email || !password) {
+      return res.status(400).json({
         success: false,
+        message: "Email and password are required.",
       });
     }
 
-    console.log("User");
-    console.log(user);
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const user = await User.findOne({
+      email: normalizedEmail,
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found. Please register first.",
+      });
+    }
+
+    const passCheck = await bcrypt.compare(
+      password,
+      user.password
+    );
+
+    if (!passCheck) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid credentials.",
+      });
+    }
+    const token = generateToken(user);
+
+    return res.status(200).json({
+      success: true,
+      message: "Login successful.",
+      user: {
+        _id: user._id,
+        username: user.username,
+        email: user.email,
+      },
+      JWT: token,
+    });
+
   } catch (error) {
-    console.log(error);
-    res.json({
-      msg: "Error at login",
-      error,
+    console.error("Login Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Error at login.",
     });
   }
 });
 
-// auth
-app.get("/auth/user",async(req,res)=>{
-console.log("auth hits");
+app.get("/auth/user", async (req, res) => {
+  try {
+    console.log("Auth API Called");
 
-let token = req.headers.authorization.split(" ")[1]; 
-// console.log(hdr);//[Bearer,token];
+    const authHeader = req.headers.authorization;
 
-try {
-  
-  if(token){
-    
-    let data = jwt.verify(token,'tupiq_LMS-27-x');
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return res.status(401).json({
+        success: false,
+        message: "Token not provided.",
+      });
+    }
 
+    const token = authHeader.split(" ")[1];
 
-    res.json({
-      msg:"token verified and here is the result",
-      data
-    })
+    const decoded = jwt.verify(
+      token,
+      process.env.JWT_SECRET
+    );
 
-  }else{
+    const user = await User.findById(decoded.userId).select(
+      "-password"
+    );
 
-    res.json({
-      message:"didnt get the token"
-    })
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found.",
+      });
+    }
 
+    return res.status(200).json({
+      success: true,
+      message: "Token verified successfully.",
+      user,
+    });
+
+  } catch (error) {
+    console.error("Authentication Error:", error);
+
+    return res.status(401).json({
+      success: false,
+      message: "Invalid or expired token.",
+    });
   }
-
-
-} catch (error) {
-  res.status(500).json({
-    message:"Err at Authentication",
-    error
-  })
-}
-
-// const user= jwt.verify(hdr[1],'tupiq_LMS-27-x');
-
-// if(user){
-//   res.status(200).json(user);
-// }
-
-})
-
-app.listen(PORT, () => {
-  console.log(`Server started on port ${PORT}`);
 });
+
+const startServer = async () => {
+  try {
+    await connectDb();
+
+    app.listen(PORT, () => {
+      console.log(`Server started on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Database Connection Error:", error);
+    process.exit(1);
+  }
+};
+
+startServer();

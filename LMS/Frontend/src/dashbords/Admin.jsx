@@ -1,5 +1,5 @@
 import { Alert, DNavbar, DSidebar, EmptyState, Button, Heading, StatCard, StatusBadge  } from "@/components/dashboard/dInput";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {  useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { iCourses } from "@/data/iCourses";
@@ -94,8 +94,10 @@ export default function Admin() {
     setAppliedSearch(search.trim().toLowerCase());
   };
 
-  const matchesSearch = (value) =>
-    String(value ?? "").toLowerCase().includes(appliedSearch);
+  const matchesSearch = useCallback(
+    (value) => String(value ?? "").toLowerCase().includes(appliedSearch),
+    [appliedSearch]
+  );
 
   const filteredCourses = useMemo(
     () =>
@@ -107,7 +109,7 @@ export default function Admin() {
           course.status,
         ].some(matchesSearch)
       ),
-    [courses, appliedSearch]
+    [courses, matchesSearch]
   );
 
   const filteredUsers = useMemo(
@@ -115,7 +117,7 @@ export default function Admin() {
       users.filter((item) =>
         [item.name, item.email, item.role].some(matchesSearch)
       ),
-    [users, appliedSearch]
+    [users, matchesSearch]
   );
 
   const filteredCategories = categories.filter(matchesSearch);
@@ -895,7 +897,7 @@ export default function Admin() {
 
           {activeTab === "Coupons" && (
             <>
-              <SectionHeading
+              <Heading
                 title="Coupon Management"
                 subtitle="Create and manage discount coupons"
               />
@@ -928,10 +930,10 @@ export default function Admin() {
                     className="rounded-lg border border-gray-200 p-3 outline-none focus:border-primary"
                   />
 
-                  <PrimaryButton type="submit">
+                  <Button type="submit">
                     <i className="fa-solid fa-plus mr-2" />
                     Create Coupon
-                  </PrimaryButton>
+                  </Button>
                 </div>
               </form>
 

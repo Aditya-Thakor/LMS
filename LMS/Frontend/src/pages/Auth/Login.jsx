@@ -9,6 +9,7 @@ const fields = [
     label: "Email address",
     type: "email",
     placeholder: "Enter your email address",
+    required: true,
     autoComplete: "email",
   },
   {
@@ -16,74 +17,95 @@ const fields = [
     label: "Password",
     type: "password",
     placeholder: "Enter your password",
-    autoComplete: "current-password",
+    required: true,
     minLength: 6,
+    autoComplete: "current-password",
   },
 ];
 
 export default function Login() {
   const { login } = useAuth();
+
   const navigate = useNavigate();
+
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleLogin = async(e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    setError("");
 
-    const data = Object.fromEntries(
+    setError("");
+    setLoading(true);
+
+    const formData = Object.fromEntries(
       new FormData(e.currentTarget)
     );
 
-    const email = data.email.trim().toLowerCase();
-    const password = data.password;
+    const email = formData.email.trim().toLowerCase();
+    const password = formData.password;
 
     if (!email || !password) {
       setError("Please enter your email and password.");
+      setLoading(false);
       return;
     }
 
     const userData = {
-      // name: email.split("@")[0],
       email,
-      password
-      // role: "student",
+      password,
     };
 
-    // console.log(userData);
-
     try {
-      
-     await fetch("http://localhost:5000/login/user",{
-        method:"post",
-        headers:{'content-type':'application/json'},
-        body:JSON.stringify(userData)
-      }).then(res=>res.json()).then(data=>{
-        // task : if login success then move to user side/tupiq..
-        console.log(data); 
-        navigate('/student');
-        localStorage.setItem("JWT",data.JWT);       
-      });
+      const response = await fetch(
+        "http://localhost:5000/login/user",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(userData),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || data.msg || "Login failed."
+        );
+      }
+
+      if (!data.user || !data.JWT) {
+        throw new Error("Invalid server response.");
+      }
+
+      login(data.user, data.JWT);
+
+      navigate("/student", { replace: true });
 
     } catch (error) {
-      console.log(error);
-    }
-    
+      console.error("Login Error:", error);
 
-    // login(userData);
-    // navigate("/student", { replace: true });
+      setError(
+        error.message || "An error occurred during login."
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <Input
-        error={error}
-        title="Sign in to TUPIQ"
-        subtitle="Welcome back! Please sign in to continue."
-        fields={fields}
-        buttonText="Continue"
-        footerText="Don't have an account?"
-        linkText="Sign up"
-        linkTo="/register"
-        onSubmit={handleLogin}
-      />
+      error={error}
+      title="Sign in to TUPIQ"
+      subtitle="Welcome back! Please sign in to continue."
+      fields={fields}
+      loading={loading}
+      buttonText={loading ? "Signing in..." : "Continue"}
+      footerText="Don't have an account?"
+      linkText="Sign up"
+      linkTo="/register"
+      onSubmit={handleLogin}
+    />
   );
 }
