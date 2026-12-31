@@ -69,7 +69,7 @@ app.post("/create/user", async (req, res) => {
       password: hashedPassword,
     });
 
-    await user.save();
+    const user = new User({ username, email, password:bpassword });
 
     const token = generateToken(user);
 

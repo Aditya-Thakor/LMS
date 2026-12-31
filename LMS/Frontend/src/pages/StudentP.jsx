@@ -87,6 +87,19 @@ export default function StudentP() {
   const completedCourses = courses.filter(
     (course) => getProgress(course) === 100
   );
+  const token= localStorage.getItem("JWT");
+  useEffect(()=>{
+  
+      if(token){
+  
+        fetch("http://localhost:5000/auth/user",{
+          headers:{Authorization:`Bearer ${token}`}
+        }).then(res=>res.json()).then(data=>{
+          console.log(data);          
+        })
+      }
+  
+    },[token]);
 
   // JWT Token
   const token = localStorage.getItem("JWT");
